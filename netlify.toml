@@ -1,0 +1,14 @@
+[build]
+  publish = "."
+
+[[redirects]]
+  from = "/kakao"
+  to = "https://open.kakao.com/o/sKZT1Wpi"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/call"
+  to = "tel:01098806415"
+  status = 301
+  force = true
