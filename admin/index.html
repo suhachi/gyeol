@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관리자 대시보드 - Gyeol</title>
+    <link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+<body class="admin-dashboard-body">
+    <div id="loadingOverlay" class="loading-overlay">권한 확인 중...</div>
+    
+    <div class="dashboard-container is-hidden" id="dashboardContent">
+        <header class="admin-header">
+            <h1>관리자 대시보드</h1>
+            <button id="logoutBtn" class="btn-logout">로그아웃</button>
+        </header>
+        <main class="admin-main">
+            <p>환영합니다. 이 페이지는 권한이 있는 관리자만 접근할 수 있습니다.</p>
+        </main>
+    </div>
+
+    <!-- Firebase is only loaded here via module -->
+    <script type="module" src="/assets/js/admin/dashboard.js"></script>
+</body>
+</html>
