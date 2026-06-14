@@ -1,5 +1,5 @@
 import { auth, db } from '../firebase/firebase-client.js';
-import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const loginForm = document.getElementById('loginForm');
@@ -24,7 +24,7 @@ loginForm.addEventListener('submit', async (e) => {
             const allowedRoles = ["owner", "editor", "viewer"];
             
             if (!adminData.active || !allowedRoles.includes(adminData.role)) {
-                await auth.signOut();
+                await signOut(auth);
                 errorMessage.textContent = '관리자 권한이 유효하지 않습니다.';
                 return;
             }
@@ -33,7 +33,7 @@ loginForm.addEventListener('submit', async (e) => {
             window.location.href = '/admin/';
         } else {
             // User is not an admin
-            await auth.signOut();
+            await signOut(auth);
             errorMessage.textContent = '관리자 권한이 없습니다.';
         }
     } catch (error) {
