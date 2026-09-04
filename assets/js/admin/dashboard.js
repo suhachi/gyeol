@@ -1,58 +1,99 @@
-import { auth, db } from '../firebase/firebase-client.js';
-import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { requireAdmin, logoutAdmin } from './admin-guard.js';
 
-const loadingOverlay = document.getElementById('loadingOverlay');
-const dashboardContent = document.getElementById('dashboardContent');
-const logoutBtn = document.getElementById('logoutBtn');
+document.addEventListener('DOMContentLoaded', async () => {
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const adminShell = document.getElementById('adminShell');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const adminEmail = document.getElementById('adminEmail');
+    const adminRole = document.getElementById('adminRole');
+    const adminDisplayName = document.getElementById('adminDisplayName');
 
-onAuthStateChanged(auth, async (user) => {
-    if (user) {
-        try {
-            // Check admin authorization
-            const adminDocRef = doc(db, 'adminUsers', user.uid);
-            const adminDoc = await getDoc(adminDocRef);
-            
-            if (adminDoc.exists()) {
-                const adminData = adminDoc.data();
-                const allowedRoles = ["owner", "editor", "viewer"];
-                
-                if (!adminData.active || !allowedRoles.includes(adminData.role)) {
-                    await signOut(auth);
-                    window.location.href = '/admin/login/';
-                    return;
+    try {
+        // 1. Check admin authentication and role permissions
+        const adminUser = await requireAdmin();
+
+        // 2. Populate admin details
+        if (adminEmail) adminEmail.textContent = adminUser.email || '-';
+        if (adminRole) adminRole.textContent = adminUser.role || '-';
+        if (adminDisplayName) adminDisplayName.textContent = adminUser.displayName || adminUser.email || '-';
+
+        // 3. Apply role-based visibility to nav items
+        // owner: all menus
+        // editor: dashboard, cases, media, faq
+        // viewer: dashboard only
+        const navItems = document.querySelectorAll('.admin-nav-item[data-min-role]');
+        navItems.forEach(item => {
+            const minRole = item.getAttribute('data-min-role');
+            if (adminUser.role === 'owner') {
+                // owner sees everything
+                item.classList.remove('is-hidden');
+            } else if (adminUser.role === 'editor') {
+                if (minRole === 'owner') {
+                    item.classList.add('is-hidden');
+                } else {
+                    item.classList.remove('is-hidden');
                 }
-
-                // Authorized
-                const adminEmail = document.getElementById('adminEmail');
-                const adminRole = document.getElementById('adminRole');
-                if (adminEmail) adminEmail.textContent = user.email || '-';
-                if (adminRole) adminRole.textContent = adminData.role || '-';
-
-                if (loadingOverlay) loadingOverlay.classList.add('is-hidden');
-                if (dashboardContent) dashboardContent.classList.remove('is-hidden');
-            } else {
-                // Not authorized
-                await signOut(auth);
-                window.location.href = '/admin/login/';
+            } else if (adminUser.role === 'viewer') {
+                if (minRole === 'owner' || minRole === 'editor') {
+                    item.classList.add('is-hidden');
+                } else {
+                    item.classList.remove('is-hidden');
+                }
             }
-        } catch (error) {
-            console.error("Authorization error:", error);
-            window.location.href = '/admin/login/';
+        });
+
+        // 4. Setup placeholder tab navigation
+        const menuButtons = document.querySelectorAll('.admin-nav-item[data-target-view]');
+        const viewPanels = document.querySelectorAll('.admin-view-panel');
+        const viewTitle = document.getElementById('adminCurrentViewTitle');
+
+        menuButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetViewId = btn.getAttribute('data-target-view');
+                const menuLabel = btn.querySelector('.admin-nav-label')?.textContent || '대시보드';
+
+                // update active state in nav
+                menuButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                // switch panels
+                viewPanels.forEach(panel => {
+                    if (panel.id === targetViewId) {
+                        panel.classList.remove('is-hidden');
+                    } else {
+                        panel.classList.add('is-hidden');
+                    }
+                });
+
+                if (viewTitle) {
+                    viewTitle.textContent = menuLabel;
+                }
+            });
+        });
+
+        // 5. Mobile sidebar toggle
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const adminSidebar = document.getElementById('adminSidebar');
+        if (sidebarToggle && adminSidebar) {
+            sidebarToggle.addEventListener('click', () => {
+                adminSidebar.classList.toggle('is-open');
+            });
         }
-    } else {
-        // Not logged in
-        window.location.href = '/admin/login/';
+
+        // 6. Reveal authenticated dashboard shell
+        if (loadingOverlay) loadingOverlay.classList.add('is-hidden');
+        if (adminShell) adminShell.classList.remove('is-hidden');
+
+    } catch (err) {
+        console.error('[Dashboard Init Error]', err);
+    }
+
+    // 7. Bind logout
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            await logoutAdmin();
+        });
     }
 });
-
-if (logoutBtn) {
-    logoutBtn.addEventListener('click', async () => {
-        try {
-            await signOut(auth);
-            window.location.href = '/admin/login/';
-        } catch (error) {
-            console.error("Logout error:", error);
-        }
-    });
-}

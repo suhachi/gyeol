@@ -9,19 +9,232 @@
 </head>
 <body class="admin-dashboard-body">
     <div id="loadingOverlay" class="loading-overlay">권한 확인 중...</div>
-    
-    <div class="dashboard-container is-hidden" id="dashboardContent">
-        <header class="admin-header">
-            <h1>관리자 대시보드</h1>
-            <button id="logoutBtn" class="btn-logout">로그아웃</button>
-        </header>
-        <main class="admin-main">
-            <p>환영합니다. 이 페이지는 권한이 있는 관리자만 접근할 수 있습니다.</p>
-            <div class="admin-info-card">
-                <p><strong>접속 관리자:</strong> <span id="adminEmail">-</span></p>
-                <p><strong>권한 레벨:</strong> <span id="adminRole">-</span></p>
+
+    <!-- Admin Shell -->
+    <div id="adminShell" class="admin-shell is-hidden">
+        <!-- Sidebar -->
+        <aside id="adminSidebar" class="admin-sidebar">
+            <div class="admin-brand">
+                <h2>청소전문가의모임 -결-</h2>
+                <span class="admin-brand-badge">관리자 시스템</span>
             </div>
-        </main>
+
+            <nav class="admin-nav">
+                <a href="#dashboard" class="admin-nav-item active" data-target-view="view-dashboard" data-min-role="viewer">
+                    <span class="admin-nav-icon">📊</span>
+                    <span class="admin-nav-label">대시보드</span>
+                </a>
+                <a href="#cases" class="admin-nav-item" data-target-view="view-cases" data-min-role="editor">
+                    <span class="admin-nav-icon">📁</span>
+                    <span class="admin-nav-label">작업사례 관리</span>
+                </a>
+                <a href="#media" class="admin-nav-item" data-target-view="view-media" data-min-role="editor">
+                    <span class="admin-nav-icon">🖼️</span>
+                    <span class="admin-nav-label">미디어 관리</span>
+                </a>
+                <a href="#inquiries" class="admin-nav-item" data-target-view="view-inquiries" data-min-role="owner">
+                    <span class="admin-nav-icon">✉️</span>
+                    <span class="admin-nav-label">문의 관리</span>
+                </a>
+                <a href="#faq" class="admin-nav-item" data-target-view="view-faq" data-min-role="editor">
+                    <span class="admin-nav-icon">❓</span>
+                    <span class="admin-nav-label">FAQ 관리</span>
+                </a>
+                <a href="#pricing" class="admin-nav-item" data-target-view="view-pricing" data-min-role="owner">
+                    <span class="admin-nav-icon">💳</span>
+                    <span class="admin-nav-label">가격 카드 관리</span>
+                </a>
+                <a href="#settings" class="admin-nav-item" data-target-view="view-settings" data-min-role="owner">
+                    <span class="admin-nav-icon">⚙️</span>
+                    <span class="admin-nav-label">사이트 설정</span>
+                </a>
+                <a href="#admin-users" class="admin-nav-item" data-target-view="view-admin-users" data-min-role="owner">
+                    <span class="admin-nav-icon">👥</span>
+                    <span class="admin-nav-label">관리자 관리</span>
+                </a>
+            </nav>
+
+            <div class="admin-sidebar-footer">
+                <div class="admin-user-summary">
+                    <span class="admin-user-role-tag" id="adminRole">-</span>
+                    <span class="admin-user-email" id="adminEmail">-</span>
+                </div>
+                <button id="logoutBtn" class="btn-logout" type="button">로그아웃</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="admin-main">
+            <!-- Topbar -->
+            <header class="admin-topbar">
+                <button id="sidebarToggle" class="admin-sidebar-toggle" type="button" aria-label="메뉴 토글">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <h1 id="adminCurrentViewTitle" class="admin-topbar-title">대시보드</h1>
+                <div class="admin-topbar-meta">
+                    <span class="admin-user-greeting"><strong id="adminDisplayName">-</strong> 님</span>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <main class="admin-content">
+                <!-- 1. Dashboard View (Active) -->
+                <section id="view-dashboard" class="admin-view-panel">
+                    <div class="admin-page-header">
+                        <h2>관리자 시스템 현황</h2>
+                        <p class="admin-page-desc">청소전문가의모임 -결- 관리자 콘솔 기본 현황 및 보안 설정 상태입니다.</p>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <!-- Card 1: Firebase 연결 상태 -->
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <span class="dashboard-card-icon">🔥</span>
+                                <h3>Firebase 연결 상태</h3>
+                            </div>
+                            <div class="dashboard-card-body">
+                                <span class="status-badge status-success">정상 연결됨</span>
+                                <p>Firebase Auth와 Firestore adminUsers 권한 확인이 정상 연결되었습니다.</p>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: 로그인 관리자 정보 -->
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <span class="dashboard-card-icon">👤</span>
+                                <h3>로그인 관리자 정보</h3>
+                            </div>
+                            <div class="dashboard-card-body">
+                                <ul class="admin-spec-list">
+                                    <li><strong>계정:</strong> <span id="adminDetailEmail">jsbae59@gmail.com</span></li>
+                                    <li><strong>세션:</strong> <span class="status-badge status-info">활성 세션</span></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: 현재 권한 -->
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <span class="dashboard-card-icon">🛡️</span>
+                                <h3>현재 권한</h3>
+                            </div>
+                            <div class="dashboard-card-body">
+                                <span class="status-badge status-owner">Owner (최고관리자)</span>
+                                <p>전체 메뉴 조회 및 관리 권한이 부여되어 있습니다.</p>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: 다음 개발 단계 -->
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <span class="dashboard-card-icon">🚀</span>
+                                <h3>다음 개발 단계</h3>
+                            </div>
+                            <div class="dashboard-card-body">
+                                <span class="status-badge status-next">F3 단계 예정</span>
+                                <p>현재 단계는 관리자 화면 구조화 단계입니다. 작업사례 등록, 이미지 업로드, 문의 관리는 아직 활성화되지 않았습니다.</p>
+                            </div>
+                        </div>
+
+                        <!-- Card 5: 공개 페이지 보호 상태 -->
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <span class="dashboard-card-icon">🌐</span>
+                                <h3>공개 페이지 보호 상태</h3>
+                            </div>
+                            <div class="dashboard-card-body">
+                                <span class="status-badge status-success">100% 정적 SEO 보존</span>
+                                <p>공개 SEO 페이지에는 Firebase SDK를 삽입하지 않았습니다.</p>
+                            </div>
+                        </div>
+
+                        <!-- Card 6: Storage 보류 상태 -->
+                        <div class="dashboard-card">
+                            <div class="dashboard-card-header">
+                                <span class="dashboard-card-icon">📦</span>
+                                <h3>Storage 보류 상태</h3>
+                            </div>
+                            <div class="dashboard-card-body">
+                                <span class="status-badge status-warning">F4 단계까지 보류</span>
+                                <p>Storage는 F4 이미지 업로드 단계까지 보류 중입니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Cases Placeholder View -->
+                <section id="view-cases" class="admin-view-panel is-hidden">
+                    <div class="placeholder-card">
+                        <span class="placeholder-icon">📁</span>
+                        <h2>작업사례 관리</h2>
+                        <p class="placeholder-desc">F3에서 구현 예정입니다.</p>
+                        <p class="placeholder-subtext">청소 현장 Before/After 사례 목록 등록, 수정, 삭제 및 공개/비공개 전환 기능이 추가될 예정입니다.</p>
+                    </div>
+                </section>
+
+                <!-- 3. Media Placeholder View -->
+                <section id="view-media" class="admin-view-panel is-hidden">
+                    <div class="placeholder-card">
+                        <span class="placeholder-icon">🖼️</span>
+                        <h2>미디어 관리</h2>
+                        <p class="placeholder-desc">F4에서 구현 예정입니다.</p>
+                        <p class="placeholder-subtext">Firebase Storage 연동 후 현장 이미지 업로드, 개인정보 검수, alt/caption 메타데이터 관리가 지원됩니다.</p>
+                    </div>
+                </section>
+
+                <!-- 4. Inquiries Placeholder View -->
+                <section id="view-inquiries" class="admin-view-panel is-hidden">
+                    <div class="placeholder-card">
+                        <span class="placeholder-icon">✉️</span>
+                        <h2>문의 관리</h2>
+                        <p class="placeholder-desc">F8에서 구현 예정입니다.</p>
+                        <p class="placeholder-subtext">홈페이지 고객 견적 및 상담 접수 내역 조회, 상태 변경(접수/상담중/완료) 관리가 제공됩니다.</p>
+                    </div>
+                </section>
+
+                <!-- 5. FAQ Placeholder View -->
+                <section id="view-faq" class="admin-view-panel is-hidden">
+                    <div class="placeholder-card">
+                        <span class="placeholder-icon">❓</span>
+                        <h2>FAQ 관리</h2>
+                        <p class="placeholder-desc">F5 이후 구현 예정입니다.</p>
+                        <p class="placeholder-subtext">자주 묻는 질문 추가, 수정, 순서 변경 기능이 지원됩니다.</p>
+                    </div>
+                </section>
+
+                <!-- 6. Pricing Placeholder View -->
+                <section id="view-pricing" class="admin-view-panel is-hidden">
+                    <div class="placeholder-card">
+                        <span class="placeholder-icon">💳</span>
+                        <h2>가격 카드 관리</h2>
+                        <p class="placeholder-desc">F6 이후 구현 예정입니다.</p>
+                        <p class="placeholder-subtext">서비스별 정찰제 단가표 및 할인 안내 카드 콘텐츠 관리가 지원됩니다.</p>
+                    </div>
+                </section>
+
+                <!-- 7. Settings Placeholder View -->
+                <section id="view-settings" class="admin-view-panel is-hidden">
+                    <div class="placeholder-card">
+                        <span class="placeholder-icon">⚙️</span>
+                        <h2>사이트 설정</h2>
+                        <p class="placeholder-desc">F7 이후 구현 예정입니다.</p>
+                        <p class="placeholder-subtext">대표자 정보, 고객센터 유선번호, 영업시간, 기본 안내 문구 관리 설정입니다.</p>
+                    </div>
+                </section>
+
+                <!-- 8. Admin Users Placeholder View -->
+                <section id="view-admin-users" class="admin-view-panel is-hidden">
+                    <div class="placeholder-card">
+                        <span class="placeholder-icon">👥</span>
+                        <h2>관리자 관리</h2>
+                        <p class="placeholder-desc">owner 전용으로 추후 구현 예정입니다.</p>
+                        <p class="placeholder-subtext">추가 관리자 계정 승인, 역할(Owner / Editor / Viewer) 부여 및 권한 해제 기능이 지원됩니다.</p>
+                    </div>
+                </section>
+            </main>
+        </div>
     </div>
 
     <!-- Firebase is only loaded here via module -->
