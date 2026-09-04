@@ -22,10 +22,40 @@ service cloud.firestore {
         && get(adminPath()).data.role == "owner";
     }
 
+    function isEditor() {
+      return isActiveAdmin()
+        && (
+          get(adminPath()).data.role == "owner"
+          || get(adminPath()).data.role == "editor"
+        );
+    }
+
+    function isViewer() {
+      return isActiveAdmin()
+        && (
+          get(adminPath()).data.role == "owner"
+          || get(adminPath()).data.role == "editor"
+          || get(adminPath()).data.role == "viewer"
+        );
+    }
+
+    function validCaseStatus() {
+      return request.resource.data.status == "draft"
+        || request.resource.data.status == "published"
+        || request.resource.data.status == "hidden";
+    }
+
     match /adminUsers/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list: if isOwner();
       allow create, update, delete: if isOwner();
+    }
+
+    match /cases/{caseId} {
+      allow get, list: if isViewer();
+      allow create: if isEditor() && validCaseStatus();
+      allow update: if isEditor() && validCaseStatus();
+      allow delete: if isOwner();
     }
 
     match /{document=**} {

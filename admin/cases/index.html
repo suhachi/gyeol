@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>작업사례 관리 - Gyeol 관리자</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+<body class="admin-dashboard-body">
+    <div id="loadingOverlay" class="loading-overlay">권한 및 목록 확인 중...</div>
+
+    <div id="adminShell" class="admin-shell is-hidden">
+        <!-- Sidebar -->
+        <aside id="adminSidebar" class="admin-sidebar">
+            <div class="admin-brand">
+                <h2>청소전문가의모임 -결-</h2>
+                <span class="admin-brand-badge">관리자 시스템</span>
+            </div>
+
+            <nav class="admin-nav">
+                <a href="/admin/" class="admin-nav-item">
+                    <span class="admin-nav-icon">📊</span>
+                    <span class="admin-nav-label">대시보드</span>
+                </a>
+                <a href="/admin/cases/" class="admin-nav-item active">
+                    <span class="admin-nav-icon">📁</span>
+                    <span class="admin-nav-label">작업사례 관리</span>
+                </a>
+                <a href="/admin/#media" class="admin-nav-item">
+                    <span class="admin-nav-icon">🖼️</span>
+                    <span class="admin-nav-label">미디어 관리</span>
+                </a>
+                <a href="/admin/#inquiries" class="admin-nav-item">
+                    <span class="admin-nav-icon">✉️</span>
+                    <span class="admin-nav-label">문의 관리</span>
+                </a>
+                <a href="/admin/#faq" class="admin-nav-item">
+                    <span class="admin-nav-icon">❓</span>
+                    <span class="admin-nav-label">FAQ 관리</span>
+                </a>
+                <a href="/admin/#pricing" class="admin-nav-item">
+                    <span class="admin-nav-icon">💳</span>
+                    <span class="admin-nav-label">가격 카드 관리</span>
+                </a>
+                <a href="/admin/#settings" class="admin-nav-item">
+                    <span class="admin-nav-icon">⚙️</span>
+                    <span class="admin-nav-label">사이트 설정</span>
+                </a>
+            </nav>
+
+            <div class="admin-sidebar-footer">
+                <div class="admin-user-summary">
+                    <span class="admin-user-role-tag" id="adminRole">-</span>
+                    <span class="admin-user-email" id="adminEmail">-</span>
+                </div>
+                <button id="logoutBtn" class="btn-logout" type="button">로그아웃</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <button id="sidebarToggle" class="admin-sidebar-toggle" type="button" aria-label="메뉴 토글">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <h1 class="admin-topbar-title">작업사례 관리</h1>
+                <div class="admin-topbar-meta">
+                    <span class="admin-user-greeting"><strong id="adminDisplayName">-</strong> 님</span>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                <!-- 개인정보 입력 방지 안내 배너 -->
+                <div class="admin-privacy-banner">
+                    <div class="admin-privacy-icon">⚠️</div>
+                    <div class="admin-privacy-text">
+                        <strong>개인정보 및 영업정보 보호 안내</strong>
+                        <p>작업사례에는 고객 실명, 전화번호, 상세주소, 동·호수, 차량번호, 출입 비밀번호, 가족사진, 계약서, 영수증, 매출자료 등 개인정보와 영업정보를 입력하지 마세요. 지역은 시·군·구 수준으로만 입력하고, 실제 공개 여부는 F5 공개 연동 단계에서 별도 검수합니다.</p>
+                    </div>
+                </div>
+
+                <!-- Page Header with Actions -->
+                <div class="admin-actions-bar">
+                    <div class="admin-filter-group">
+                        <label for="statusFilter">상태 필터:</label>
+                        <select id="statusFilter" class="admin-select">
+                            <option value="all">전체 보기</option>
+                            <option value="draft">임시저장 (draft)</option>
+                            <option value="published">공개 (published)</option>
+                            <option value="hidden">숨김 (hidden)</option>
+                            <option value="featured">대표 노출 (featured)</option>
+                        </select>
+                    </div>
+                    <div class="admin-btn-group">
+                        <a href="/admin/cases/new/" id="btnNewCase" class="btn-primary">
+                            + 새 작업사례 등록
+                        </a>
+                        <a href="/admin/" class="btn-secondary">
+                            대시보드로 돌아가기
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Cases Table Container -->
+                <div class="admin-table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>제목</th>
+                                <th>지역</th>
+                                <th>서비스 유형</th>
+                                <th>상태</th>
+                                <th>대표 노출</th>
+                                <th>수정일</th>
+                                <th>작성자</th>
+                                <th>관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="casesTableBody">
+                            <tr>
+                                <td colspan="8" class="text-center py-4">데이터를 불러오는 중입니다...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State Message -->
+                <div id="emptyCasesState" class="placeholder-card is-hidden">
+                    <span class="placeholder-icon">📭</span>
+                    <h2>등록된 작업사례가 없습니다.</h2>
+                    <p class="placeholder-desc">첫 번째 작업사례를 등록해 보세요.</p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Case List Logic Script -->
+    <script type="module" src="/assets/js/admin/cases-list.js"></script>
+</body>
+</html>

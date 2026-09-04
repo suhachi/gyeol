@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>새 작업사례 등록 - Gyeol 관리자</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+<body class="admin-dashboard-body">
+    <div id="loadingOverlay" class="loading-overlay">권한 확인 중...</div>
+
+    <div id="adminShell" class="admin-shell is-hidden">
+        <!-- Sidebar -->
+        <aside id="adminSidebar" class="admin-sidebar">
+            <div class="admin-brand">
+                <h2>청소전문가의모임 -결-</h2>
+                <span class="admin-brand-badge">관리자 시스템</span>
+            </div>
+
+            <nav class="admin-nav">
+                <a href="/admin/" class="admin-nav-item">
+                    <span class="admin-nav-icon">📊</span>
+                    <span class="admin-nav-label">대시보드</span>
+                </a>
+                <a href="/admin/cases/" class="admin-nav-item active">
+                    <span class="admin-nav-icon">📁</span>
+                    <span class="admin-nav-label">작업사례 관리</span>
+                </a>
+            </nav>
+
+            <div class="admin-sidebar-footer">
+                <div class="admin-user-summary">
+                    <span class="admin-user-role-tag" id="adminRole">-</span>
+                    <span class="admin-user-email" id="adminEmail">-</span>
+                </div>
+                <button id="logoutBtn" class="btn-logout" type="button">로그아웃</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <button id="sidebarToggle" class="admin-sidebar-toggle" type="button" aria-label="메뉴 토글">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <h1 class="admin-topbar-title">새 작업사례 등록</h1>
+                <div class="admin-topbar-meta">
+                    <span class="admin-user-greeting"><strong id="adminDisplayName">-</strong> 님</span>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                <!-- 개인정보 입력 방지 안내 배너 -->
+                <div class="admin-privacy-banner">
+                    <div class="admin-privacy-icon">⚠️</div>
+                    <div class="admin-privacy-text">
+                        <strong>개인정보 및 영업정보 보호 안내</strong>
+                        <p>작업사례에는 고객 실명, 전화번호, 상세주소, 동·호수, 차량번호, 출입 비밀번호, 가족사진, 계약서, 영수증, 매출자료 등 개인정보와 영업정보를 입력하지 마세요. 지역은 시·군·구 수준으로만 입력하고, 실제 공개 여부는 F5 공개 연동 단계에서 별도 검수합니다.</p>
+                    </div>
+                </div>
+
+                <div class="admin-form-container">
+                    <form id="caseForm" novalidate>
+                        <!-- 기본 정보 섹션 -->
+                        <div class="admin-form-section">
+                            <h3>기본 정보 (필수)</h3>
+
+                            <div class="form-group">
+                                <label for="caseTitle">작업사례 제목 <span class="required">*</span></label>
+                                <input type="text" id="caseTitle" class="admin-input" placeholder="예: [부산 해운대구] 오션뷰 아파트 입주청소 현장" required>
+                                <small class="form-help">고객의 개인정보가 포함되지 않은 공식적인 현장 제목을 입력하세요.</small>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group col-half">
+                                    <label for="caseSlug">Slug (URL 식별자) <span class="required">*</span></label>
+                                    <input type="text" id="caseSlug" class="admin-input" placeholder="예: busan-haeundae-movein-202609" required>
+                                    <small class="form-help">소문자 영문, 숫자, 하이픈(-)만 입력 가능합니다.</small>
+                                </div>
+
+                                <div class="form-group col-half">
+                                    <label for="serviceType">서비스 유형 <span class="required">*</span></label>
+                                    <select id="serviceType" class="admin-select" required>
+                                        <option value="">서비스 선택</option>
+                                        <option value="move-in">입주·이사청소</option>
+                                        <option value="post-renovation">준공·인테리어 후 청소</option>
+                                        <option value="office">사무실 대청소</option>
+                                        <option value="store">상가·매장 청소</option>
+                                        <option value="cafe-restaurant">카페·음식점 청소</option>
+                                        <option value="floor-care">바닥 세척·왁스·박리</option>
+                                        <option value="hood">후드·주방청소</option>
+                                        <option value="exterior-window">외창·유리청소</option>
+                                        <option value="screen-net">방충망 교체</option>
+                                        <option value="high-contamination">고오염·특수현장</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group col-half">
+                                    <label for="caseRegion">지역 (시·도) <span class="required">*</span></label>
+                                    <input type="text" id="caseRegion" class="admin-input" placeholder="예: 부산광역시" required>
+                                </div>
+
+                                <div class="form-group col-half">
+                                    <label for="caseDistrict">시·군·구 <span class="required">*</span></label>
+                                    <input type="text" id="caseDistrict" class="admin-input" placeholder="예: 해운대구 (상세주소 입력 금지)" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="caseSummary">한 줄 요약 <span class="required">*</span></label>
+                                <input type="text" id="caseSummary" class="admin-input" placeholder="현장 규모, 오염 특징 및 주요 해결 포인트를 간략히 요약하세요." required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="caseContent">상세 본문 및 작업 설명 <span class="required">*</span></label>
+                                <textarea id="caseContent" class="admin-textarea" rows="6" placeholder="현장 진단 과정, 오염 특성, 전용 약품 및 장비 적용 내역을 서술하세요." required></textarea>
+                            </div>
+                        </div>
+
+                        <!-- 상세 세부 항목 섹션 (선택: 줄바꿈으로 구분) -->
+                        <div class="admin-form-section">
+                            <h3>상세 작업 스펙 (줄바꿈으로 구분 입력)</h3>
+
+                            <div class="form-group">
+                                <label for="workPoints">작업 포인트 (Work Points)</label>
+                                <textarea id="workPoints" class="admin-textarea" rows="3" placeholder="한 줄에 하나씩 입력하세요.&#10;예: 분리 가능한 전등갓/서랍장 전면 탈거 세척&#10;창틀 찌든 미세먼지 스팀 살균 작업"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="scopeIncluded">기본 작업범위 (Scope Included)</label>
+                                <textarea id="scopeIncluded" class="admin-textarea" rows="3" placeholder="한 줄에 하나씩 입력하세요.&#10;예: 방/거실 바닥 및 벽면 먼지 흡진&#10;주방 싱크대 상하부장 기름때 세척"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="discussionItems">별도 협의 항목 (Discussion Items)</label>
+                                <textarea id="discussionItems" class="admin-textarea" rows="2" placeholder="한 줄에 하나씩 입력하세요.&#10;예: 외창 바깥쪽 유리창 청소&#10;빌트인 가전 내부 분해 세척"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="inspectionPoints">검수 포인트 (Inspection Points)</label>
+                                <textarea id="inspectionPoints" class="admin-textarea" rows="2" placeholder="한 줄에 하나씩 입력하세요.&#10;예: 배수구 트랩 분해 건조 상태 점검&#10;서랍장 안쪽 먼지 잔여물 확인"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="customerBenefit">고객 체감 효과 (Customer Benefit)</label>
+                                <textarea id="customerBenefit" class="admin-textarea" rows="2" placeholder="한 줄에 하나씩 입력하세요.&#10;예: 입주 전 유해 먼지 및 잔류 냄새 저감&#10;쾌적한 위생 환경 조성"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- 공개 및 상태 설정 섹션 -->
+                        <div class="admin-form-section">
+                            <h3>상태 및 노출 설정</h3>
+
+                            <div class="form-row">
+                                <div class="form-group col-half">
+                                    <label for="caseStatus">게시 상태 <span class="required">*</span></label>
+                                    <select id="caseStatus" class="admin-select" required>
+                                        <option value="draft">임시저장 (draft)</option>
+                                        <option value="published">공개 (published)</option>
+                                        <option value="hidden">숨김 (hidden)</option>
+                                    </select>
+                                    <small class="form-help">실제 웹사이트 노출은 F5 단계에서 publicApproved 검수 후 진행됩니다.</small>
+                                </div>
+
+                                <div class="form-group col-half">
+                                    <label for="sortOrder">정렬 순서</label>
+                                    <input type="number" id="sortOrder" class="admin-input" value="0">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="isFeatured">
+                                    <span>대표 작업사례로 지정 (isFeatured)</span>
+                                </label>
+                            </div>
+
+                            <!-- Image Notice (Deferred to F4) -->
+                            <div class="admin-deferred-box">
+                                <strong>📷 사진 및 미디어 등록 안내</strong>
+                                <p>현장 Before/After 사진 업로드 기능은 F4 단계(Storage 보안 규칙 및 메타데이터/개인정보 필터링 시스템)에서 연결됩니다. 현재 단계에서는 사진 없이 텍스트 구조만 등록됩니다.</p>
+                            </div>
+                        </div>
+
+                        <!-- 에러 및 알림 메시지 -->
+                        <div id="formAlert" class="error-message is-hidden"></div>
+
+                        <!-- Form Buttons -->
+                        <div class="admin-form-actions">
+                            <button type="submit" id="btnSubmitCase" class="btn-primary">
+                                작업사례 저장
+                            </button>
+                            <a href="/admin/cases/" class="btn-secondary">
+                                취소하고 목록으로 돌아가기
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Case Form Logic Script -->
+    <script type="module" src="/assets/js/admin/cases-form.js"></script>
+</body>
+</html>
