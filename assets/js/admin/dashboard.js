@@ -24,6 +24,11 @@ onAuthStateChanged(auth, async (user) => {
                 }
 
                 // Authorized
+                const adminEmail = document.getElementById('adminEmail');
+                const adminRole = document.getElementById('adminRole');
+                if (adminEmail) adminEmail.textContent = user.email || '-';
+                if (adminRole) adminRole.textContent = adminData.role || '-';
+
                 if (loadingOverlay) loadingOverlay.classList.add('is-hidden');
                 if (dashboardContent) dashboardContent.classList.remove('is-hidden');
             } else {
