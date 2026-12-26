@@ -298,7 +298,7 @@
 | `feature/f1-firebase-init` | `c973c637e1db97fdec192d3aef56b0289d76a276` | F1 완료 지점 |
 | `feature/f2-admin-dashboard` | `5dfdd8837b1c227fbbddd1b59610aabe06e0ff58` | F2 완료 지점 |
 | `feature/f3-cases-crud` | `13ef4fbde7fa73fa8c58323f3e6ec91d1b1beb37` | F3 완료 지점(관리자 CMS 최신) |
-| `dev` | 이 문서 커밋 SHA (`git log -1 --format=%H`) | Phase 0 진단·로드맵 기준 브랜치 |
+| `dev` | `295f7696fed33ede7f1eed796c74d2606437a605` (`295f769`, 2026-12-27) | Phase 0 진단·로드맵 기준 브랜치(이 문서가 추가된 커밋) |
 
 - 모든 커밋이 원격에 있고 선형 계보라 되돌리기는 `git revert` / 브랜치 재분기로 가능하다. 저장소 전체 84 KB라 clone 백업으로 충분하다.
 - Firestore·Auth·Storage 데이터 백업은 **미확인**이다. 데이터가 존재한다면 Phase 2 전에 Firebase Console 내보내기(export)로 백업을 확보해야 한다(P0.19 미완 항목).
