@@ -22,6 +22,13 @@
 - [`docs/PHASE0_DIAGNOSIS.md`](docs/PHASE0_DIAGNOSIS.md) — Phase 0 정밀 진단서 (저장소·브랜치 계보, 정적 22페이지, 배포·도메인·Firebase 현황, 콘텐츠 수정 대상)
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — Phase 0~9 로드맵·체크리스트, 공식 사업 정보, 결정 항목(D01~D20)
 
+## 프로토타입 (`prototype/`, `dev`)
+
+- [`prototype/`](prototype/) — 대표 검토용 공식 홈페이지 HTML 프로토타입(정적 HTML/CSS/Vanilla JS, `noindex, nofollow`).
+  - 구성: 히어로·4대 원칙 · 서비스/작업범위 선택형 패널(5개 서비스) · 실제 현장 비포·애프터 사진 · 진행 절차 · 상담 전환 · FAQ · 공식 푸터 · 모바일 하단 고정 CTA
+  - 미리보기: https://gyeol-cleaning.netlify.app/home-preview/
+  - 사진 출처·구성 설명: [`prototype/README.md`](prototype/README.md)
+
 ## 브랜치 현황 (2026-12-27 기준)
 
 | 브랜치 | 용도 | 상태 |
