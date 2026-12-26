@@ -1,11 +1,14 @@
 # dependencies
 node_modules/
 
+# build / deploy
+.netlify/
+dist/
+
 # env
 .env
-.env.local
-.env.production
-.env.*.local
+.env.*
+!.env.example
 
 # Firebase
 .firebase/
