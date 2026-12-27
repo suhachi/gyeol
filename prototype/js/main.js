@@ -1,12 +1,7 @@
-/* 청소전문가의모임 -결- 공식 홈페이지 프로토타입 — Vanilla JS (Firebase SDK 없음) */
+/* 청소전문가의모임 -결- 공식 홈페이지 — Vanilla JS (Firebase SDK 없음) */
 (function () {
   'use strict';
 
-  var STORE_KEYS = {
-    gallery: 'gyeol-preview-gallery-v1',
-    notices: 'gyeol-preview-notices-v1',
-    board: 'gyeol-preview-board-v1'
-  };
   var KAKAO_URL = 'https://open.kakao.com/o/sKZT1Wpi';
   var PHONE_TEL = 'tel:01098806415';
 
@@ -32,51 +27,6 @@
     });
   }
 
-  function loadList(key) {
-    try {
-      var raw = window.localStorage.getItem(key);
-      var arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveList(key, list) {
-    try {
-      window.localStorage.setItem(key, JSON.stringify(list));
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function pad2(n) { return (n < 10 ? '0' : '') + n; }
-
-  function todayStr() {
-    var d = new Date();
-    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
-  }
-
-  function dateOf(item) {
-    if (item.createdAt) return String(item.createdAt).slice(0, 10);
-    return item.date || '';
-  }
-
-  function makeId(prefix) {
-    return prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  }
-
-  var toastTimer = null;
-  function showToast(msg) {
-    var el = document.getElementById('toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.hidden = true; }, 4200);
-  }
-
   function openDialog(dialog) {
     if (!dialog) return;
     if (typeof dialog.showModal === 'function') {
@@ -92,47 +42,18 @@
     else dialog.removeAttribute('open');
   }
 
-  /* 원본 이미지 파일 → 최대 1100px JPEG 데이터 URL (localStorage 용량 보호) */
-  function readImageFile(file, maxDim, quality) {
-    maxDim = maxDim || 1100;
-    quality = quality || 0.8;
-    return new Promise(function (resolve, reject) {
-      if (!file || !/^image\//.test(file.type || '')) {
-        reject(new Error('not-image'));
-        return;
-      }
-      var reader = new FileReader();
-      reader.onerror = function () { reject(new Error('read-error')); };
-      reader.onload = function () {
-        var img = new Image();
-        img.onerror = function () { reject(new Error('decode-error')); };
-        img.onload = function () {
-          try {
-            var scale = Math.min(1, maxDim / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
-            var w = Math.max(1, Math.round((img.naturalWidth || img.width) * scale));
-            var h = Math.max(1, Math.round((img.naturalHeight || img.height) * scale));
-            var canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            var ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          } catch (err) {
-            reject(err);
-          }
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
+  function excerptOf(text, max) {
+    var t = String(text || '').replace(/\s+/g, ' ').trim();
+    max = max || 88;
+    return t.length > max ? t.slice(0, max - 1) + '…' : t;
   }
 
-  function bindDeleteButton(root, selector, handler) {
-    var btn = root.querySelector(selector);
-    if (!btn) return;
-    btn.addEventListener('click', function () { handler(btn); });
+  function actionButtons(extraLink) {
+    return '<div class="detail-actions">' +
+      '<a class="btn btn-mint btn-sm" href="' + KAKAO_URL + '" target="_blank" rel="noopener">카카오톡 사진견적</a>' +
+      '<a class="btn btn-outline btn-sm" href="' + PHONE_TEL + '">전화 상담 010-9880-6415</a>' +
+      (extraLink || '') +
+    '</div>';
   }
 
   /* ==========================================================================
@@ -315,135 +236,66 @@
   }
 
   /* ==========================================================================
-     5. 현장 사진첩 · 작업사례 게시판
+     5. 현장 사진첩 · 작업사례
      ========================================================================== */
   var GALLERY_CATS = {
-    commercial: { label: '상업·사무' },
-    construction: { label: '준공·인테리어' },
-    hood: { label: '주방·후드' },
-    floor: { label: '바닥 왁스' }
+    commercial: { label: '상가·사무실' },
+    floor: { label: '바닥세척·왁스' },
+    hood: { label: '주방·후드' }
   };
 
-  /* 실제 작업 현장 사진 (work/landing-page 실사진) — 과장·허위 문구 없음 */
-  var SAMPLE_GALLERY = [
+  /* 승인 현장 3건 — 기존 랜딩페이지에 공개 사용 중인 실제 작업 사진만 사용 */
+  var GALLERY_SITES = [
     {
-      id: 'cmp-01', cat: 'floor',
-      title: '부산 녹산동 · 공단 구내식당',
-      region: '부산 녹산동', work: '바닥 세척 + 왁스코팅',
-      desc: '공단 구내식당 바닥을 기계세척으로 세척한 뒤 왁스코팅까지 마무리한 현장입니다. 같은 구역의 작업 전·후 모습을 슬라이더로 비교할 수 있습니다.',
-      before: '../images/compare/cmp-01-before.webp', after: '../images/compare/cmp-01-after.webp'
-    },
-    {
-      id: 'cmp-02', cat: 'floor',
-      title: '빈 사무실 · 바닥 왁스코팅',
-      region: '빈 사무실', work: '바닥 왁스코팅',
-      desc: '비어 있는 사무실 바닥에 왁스코팅을 진행한 현장입니다. 바닥 상태를 확인한 뒤 세척·건조 후 코팅을 마무리했습니다.',
-      before: '../images/compare/cmp-02-before.webp', after: '../images/compare/cmp-02-after.webp'
-    },
-    {
-      id: 'cmp-03', cat: 'hood',
-      title: '음식점 · 주방 후드 청소',
-      region: '음식점', work: '주방 후드 청소',
-      desc: '음식점 주방 후드 내부를 분해 세척한 현장입니다. 후드망과 내부에 쌓인 기름때를 제거한 전·후 모습입니다.',
-      before: '../images/compare/cmp-03-before.webp', after: '../images/compare/cmp-03-after.webp'
-    },
-    {
-      id: 'cmp-04', cat: 'commercial',
-      title: '공장 · 컨테이너 사무실',
-      region: '공장', work: '컨테이너 사무실 바닥 청소',
-      desc: '공장 내 컨테이너 사무실 바닥을 청소한 현장입니다. 작업 전·후 바닥 상태를 비교할 수 있습니다.',
-      before: '../images/compare/cmp-04-before.webp', after: '../images/compare/cmp-04-after.webp'
-    },
-    {
-      id: 'cmp-05', cat: 'construction',
-      title: '백화점 매장 · rough side',
-      region: '백화점 매장', work: '준공청소',
-      desc: '백화점 매장 rough side 구역의 준공청소 현장입니다. 공사 잔여물과 분진을 정리한 전·후 모습입니다.',
-      before: '../images/compare/cmp-05-before.webp', after: '../images/compare/cmp-05-after.webp'
-    },
-    {
-      id: 'case-01', cat: 'commercial',
+      id: 'site-office',
+      cat: 'commercial',
       title: '부산 해운대 · 사무실',
-      region: '부산 해운대', work: '복도·공용공간 청소 완료',
-      desc: '부산 해운대 사무실 복도·공용공간 청소를 완료한 현장입니다.',
-      photo: '../images/cases/case-01-office-hallway.webp'
+      region: '부산 해운대',
+      work: '유리 파티션 청소 · 카펫 청소 · 바닥 광택',
+      desc: '유리 파티션으로 나뉜 사무실에서 유리 파티션 청소, 카펫 청소기 작업, 바닥 광택을 진행한 현장입니다. 작업 과정과 완료된 바닥·파티션 모습을 함께 담았습니다.',
+      cover: '../images/cases/case-02-office-partition.webp',
+      coverAlt: '부산 해운대 사무실 유리 파티션 공간 바닥 광택 완료 사진',
+      photos: [
+        { src: '../images/cases/case-02-office-partition.webp', cap: '유리 파티션 사무실 바닥 광택 완료' },
+        { src: '../images/process/process-03.webp', cap: '유리 파티션 청소 작업' },
+        { src: '../images/services/service-04-carpet.webp', cap: '카펫 청소기 작업' }
+      ]
     },
     {
-      id: 'case-02', cat: 'floor',
-      title: '부산 해운대 · 사무실',
-      region: '부산 해운대', work: '유리 파티션 바닥 광택',
-      desc: '부산 해운대 사무실 유리 파티션 공간의 바닥 광택 작업 후 모습입니다.',
-      photo: '../images/cases/case-02-office-partition.webp'
+      id: 'site-webnam',
+      cat: 'floor',
+      title: '창원 웅남동 · 상가',
+      region: '창원 웅남동',
+      work: '바닥 세척 · 테라조 광택(왁스코팅)',
+      desc: '비어 있는 상가 공간의 테라조 바닥을 세척하고 버퍼(광택기)로 광택을 낸 뒤 왁스코팅까지 마무리한 현장입니다. 같은 구역의 작업 전·후 모습을 슬라이더로 비교할 수 있습니다.',
+      cover: '../images/compare/cmp-02-after.webp',
+      coverAlt: '창원 웅남동 상가 테라조 바닥 왁스코팅 작업 후 사진',
+      before: '../images/compare/cmp-02-before.webp',
+      after: '../images/compare/cmp-02-after.webp',
+      photos: [
+        { src: '../images/compare/cmp-02-before.webp', cap: '작업 전 — 바닥 오염 상태' },
+        { src: '../images/compare/cmp-02-after.webp', cap: '작업 후 — 바닥 광택·코팅 완료' },
+        { src: '../images/floor/floor-02.webp', cap: '테라조 바닥 광택 완료' },
+        { src: '../images/process/process-02.webp', cap: '바닥 버퍼(광택기) 작업' }
+      ]
     },
     {
-      id: 'case-03', cat: 'commercial',
-      title: '부산 해운대 · 사무실',
-      region: '부산 해운대', work: '탕비실·카페테리아 청소 완료',
-      desc: '부산 해운대 사무실 탕비실·카페테리아 청소를 완료한 현장입니다.',
-      photo: '../images/cases/case-03-office-pantry.webp'
-    },
-    {
-      id: 'case-04', cat: 'commercial',
-      title: '부산 사상구 · 화장실·창고',
-      region: '부산 사상구', work: '타일 바닥 청소 완료',
-      desc: '부산 사상구 화장실·창고 타일 바닥 청소를 완료한 현장입니다.',
-      photo: '../images/cases/case-04-storage-tile.webp'
-    },
-    {
-      id: 'case-05', cat: 'commercial',
-      title: '부산 사상구 · 화장실',
-      region: '부산 사상구', work: '화장실 청소 완료',
-      desc: '부산 사상구 화장실 청소를 완료한 현장입니다.',
-      photo: '../images/cases/case-05-restroom.webp'
-    },
-    {
-      id: 'case-07', cat: 'hood',
+      id: 'site-food',
+      cat: 'hood',
       title: '양산 물금읍 · 음식점',
-      region: '양산 물금읍', work: '홀 내부청소 완료',
-      desc: '양산 물금읍 음식점 홀 내부청소를 완료한 현장입니다.',
-      photo: '../images/cases/case-07-restaurant-hall.webp'
-    },
-    {
-      id: 'case-09', cat: 'hood',
-      title: '양산 물금읍 · 음식점',
-      region: '양산 물금읍', work: '간택기 분해 청소 완료',
-      desc: '양산 물금읍 음식점 간택기 분해 청소를 완료한 현장입니다.',
-      photo: '../images/cases/case-09-hood-tray.webp'
-    },
-    {
-      id: 'case-10', cat: 'floor',
-      title: '매장 · 바닥 기계세척',
-      region: '매장', work: '바닥 기계세척 완료',
-      desc: '매장 바닥 기계세척을 완료한 현장입니다.',
-      photo: '../images/cases/case-10-store-floor.webp'
-    },
-    {
-      id: 'case-13', cat: 'commercial',
-      title: '부산 동구 · 카페·매장',
-      region: '부산 동구', work: '내부 청소 후',
-      desc: '부산 동구 카페·매장 내부 청소 후 모습입니다.',
-      photo: '../images/cases/case-13-cafe-interior.webp'
-    },
-    {
-      id: 'case-14', cat: 'floor',
-      title: '유흥·라운지 · 타일 바닥',
-      region: '유흥·라운지', work: '타일 바닥 광택',
-      desc: '유흥·라운지 타일 바닥 광택 작업 후 모습입니다.',
-      photo: '../images/cases/case-14-lounge-floor.webp'
-    },
-    {
-      id: 'case-16', cat: 'hood',
-      title: '양산 물금읍 · 음식점',
-      region: '양산 물금읍', work: '스테인리스 선반 청소 완료',
-      desc: '양산 물금읍 음식점 스테인리스 선반 청소를 완료한 현장입니다.',
-      photo: '../images/cases/case-16-kitchen-shelf.webp'
-    },
-    {
-      id: 'case-17', cat: 'construction',
-      title: '신세계 센텀시티 · 백화점 팝업매장',
-      region: '신세계 센텀시티', work: '준공청소 완료',
-      desc: '신세계 센텀시티 백화점 팝업매장 준공청소를 완료한 현장입니다.',
-      photo: '../images/cases/case-17-deptstore-popup.webp'
+      region: '양산 물금읍',
+      work: '홀 내부청소 · 주방 후드·간택기 분해 · 주방 바닥·선반',
+      desc: '양산 물금읍 음식점의 홀 내부청소와 주방 후드 내부·간택기 분해 청소, 주방 타일 바닥 세척, 스테인리스 선반 청소를 진행한 현장입니다.',
+      cover: '../images/cases/case-07-restaurant-hall.webp',
+      coverAlt: '양산 물금읍 음식점 홀 내부청소 완료 사진',
+      photos: [
+        { src: '../images/cases/case-07-restaurant-hall.webp', cap: '홀 내부청소 완료' },
+        { src: '../images/services/service-05-hood.webp', cap: '주방 후드 내부 청소 완료' },
+        { src: '../images/cases/case-09-hood-tray.webp', cap: '간택기 분해 청소 완료' },
+        { src: '../images/process/process-05.webp', cap: '주방 후드 내부 작업' },
+        { src: '../images/process/process-04.webp', cap: '주방 타일 바닥 스크러버 작업' },
+        { src: '../images/cases/case-16-kitchen-shelf.webp', cap: '스테인리스 선반 청소 완료' }
+      ]
     }
   ];
 
@@ -452,82 +304,58 @@
     if (!grid) return;
 
     var filterWrap = document.getElementById('gallery-filters');
-    var bannerClear = document.getElementById('gallery-clear');
-    var writePanel = document.getElementById('gallery-write');
-    var openBtn = document.getElementById('gallery-write-open');
-    var closeBtn = document.getElementById('gallery-write-close');
-    var form = document.getElementById('gallery-form');
-    var errEl = document.getElementById('gw-error');
     var detail = document.getElementById('gallery-detail');
     var detailTitle = document.getElementById('gallery-detail-title');
     var detailBody = document.getElementById('gallery-detail-body');
-    var beforeInput = document.getElementById('gw-before');
-    var afterInput = document.getElementById('gw-after');
-    var beforePrev = document.getElementById('gw-before-preview');
-    var afterPrev = document.getElementById('gw-after-preview');
 
     var state = { filter: 'all' };
-    var objectUrls = [];
 
-    function allItems() {
-      var local = loadList(STORE_KEYS.gallery).filter(function (it) { return it && it.id && it.cat; });
-      return local.concat(SAMPLE_GALLERY);
+    function countFor(key) {
+      if (key === 'all') return GALLERY_SITES.length;
+      return GALLERY_SITES.filter(function (it) { return it.cat === key; }).length;
     }
 
-    function countFor(items, key) {
-      if (key === 'all') return items.length;
-      return items.filter(function (it) { return it.cat === key; }).length;
-    }
-
-    function renderFilters(items) {
+    function renderFilters() {
       if (!filterWrap) return;
       var keys = ['all'].concat(Object.keys(GALLERY_CATS));
       filterWrap.innerHTML = keys.map(function (key) {
         var label = key === 'all' ? '전체' : GALLERY_CATS[key].label;
         return '<button class="filter-tab" type="button" data-filter="' + esc(key) + '" aria-pressed="' +
           (state.filter === key ? 'true' : 'false') + '">' + esc(label) +
-          ' <span class="filter-count">' + countFor(items, key) + '</span></button>';
+          ' <span class="filter-count">' + countFor(key) + '</span></button>';
       }).join('');
     }
 
     function cardHtml(it) {
       var cat = GALLERY_CATS[it.cat] || { label: '기타' };
-      var thumb = it.after || it.photo || it.before || '';
-      var badges = '<span class="g-badge is-cat cat-' + esc(it.cat) + '">' + esc(cat.label) + '</span>';
+      var badges = '<span class="g-badge is-cat cat-' + esc(it.cat) + '">' + esc(cat.label) + '</span>' +
+        '<span class="g-badge is-count">사진 ' + it.photos.length + '장</span>';
       if (it.before && it.after) badges += '<span class="g-badge is-compare">BEFORE · AFTER</span>';
-      if (it.local) badges += '<span class="g-badge is-local">미리보기 임시저장</span>';
-      var sub = it.local
-        ? (it.region ? it.region + ' · ' : '') + cat.label
-        : [it.region, it.work].filter(Boolean).join(' · ');
       return '<li class="gallery-cell">' +
         '<button class="g-card" type="button" data-gallery-id="' + esc(it.id) + '" aria-label="' + esc(it.title + ' 작업사례 자세히 보기') + '">' +
           '<span class="g-card-media">' + badges +
-            (thumb ? '<img src="' + esc(thumb) + '" alt="' + esc(it.title + ' ' + (it.work || '현장 사진')) + '" loading="lazy">' : '') +
+            '<img src="' + esc(it.cover) + '" alt="' + esc(it.coverAlt || (it.title + ' 현장 사진')) + '" loading="lazy">' +
           '</span>' +
           '<span class="g-card-body">' +
             '<span class="g-card-title">' + esc(it.title) + '</span>' +
-            '<span class="g-card-work">' + esc(sub || '') + '</span>' +
+            '<span class="g-card-work">' + esc(it.work || '') + '</span>' +
           '</span>' +
         '</button>' +
       '</li>';
     }
 
     function render() {
-      var items = allItems();
-      renderFilters(items);
-      var shown = state.filter === 'all' ? items : items.filter(function (it) { return it.cat === state.filter; });
+      renderFilters();
+      var shown = state.filter === 'all' ? GALLERY_SITES : GALLERY_SITES.filter(function (it) { return it.cat === state.filter; });
       if (!shown.length) {
-        grid.innerHTML = '<li class="empty-state">이 분류의 작업사진이 아직 없습니다.<br>“+ 작업사진 등록하기”로 첫 사진을 등록해 보세요.</li>';
+        grid.innerHTML = '<li class="empty-state">이 분류의 작업사진이 아직 없습니다.</li>';
       } else {
         grid.innerHTML = shown.map(cardHtml).join('');
-      }
-      if (bannerClear) {
-        bannerClear.hidden = loadList(STORE_KEYS.gallery).length === 0;
       }
     }
 
     function openDetail(id) {
-      var it = allItems().filter(function (x) { return x.id === id; })[0];
+      var it = GALLERY_SITES.filter(function (x) { return x.id === id; })[0];
       if (!it || !detail) return;
       var cat = GALLERY_CATS[it.cat] || { label: '기타' };
       detailTitle.textContent = it.title;
@@ -543,47 +371,32 @@
           '<input class="ba-range" type="range" min="0" max="100" value="50" step="1" aria-label="' + esc(it.title + ' 작업 전후 비교 슬라이더') + '">' +
         '</div>';
       } else {
-        var src = it.after || it.photo || it.before || '';
-        if (src) media = '<img class="detail-single" src="' + esc(src) + '" alt="' + esc(it.title + ' 현장 사진') + '">';
+        media = '<img class="detail-single" src="' + esc(it.cover) + '" alt="' + esc(it.coverAlt || (it.title + ' 현장 사진')) + '">';
       }
 
       var html = '<div class="detail-media">' + media + '</div>';
-      if (it.local) {
-        html += '<p class="local-tag">미리보기 임시저장 — 백엔드(F4) 연결 시 영구 반영</p>';
-      }
       html += '<dl class="detail-meta">' +
-        '<div><dt>지역</dt><dd>' + esc(it.region || '미기재') + '</dd></div>' +
+        '<div><dt>지역</dt><dd>' + esc(it.region) + '</dd></div>' +
         '<div><dt>업종·서비스</dt><dd>' + esc(cat.label) + '</dd></div>' +
-        (it.work ? '<div><dt>작업내용</dt><dd>' + esc(it.work) + '</dd></div>' : '') +
-        (it.local ? '<div><dt>등록일</dt><dd>' + esc(dateOf(it)) + '</dd></div>' : '') +
+        '<div><dt>작업내용</dt><dd>' + esc(it.work) + '</dd></div>' +
+        '<div><dt>현장 사진</dt><dd>' + it.photos.length + '장</dd></div>' +
       '</dl>';
-      html += '<p class="detail-desc">' + esc(it.desc || it.work || '') + '</p>';
+      html += '<p class="detail-desc">' + esc(it.desc || '') + '</p>';
 
-      if (it.extraPhotos && it.extraPhotos.length) {
-        html += '<ul class="detail-extra">' + it.extraPhotos.map(function (p, i) {
-          return '<li><img src="' + esc(p) + '" alt="' + esc(it.title + ' 추가 사진 ' + (i + 1)) + '" loading="lazy"></li>';
+      html += '<h3 class="detail-photos-title">현장 사진 <span>' + it.photos.length + '장</span></h3>' +
+        '<ul class="detail-photos">' + it.photos.map(function (p, i) {
+          return '<li><figure>' +
+            '<img src="' + esc(p.src) + '" alt="' + esc(it.title + ' ' + p.cap + ' 사진') + '" loading="lazy">' +
+            '<figcaption>' + esc(p.cap) + '</figcaption>' +
+          '</figure></li>';
         }).join('') + '</ul>';
-      }
 
-      if (it.local) {
-        html += '<button class="detail-delete" type="button" data-gallery-delete="' + esc(it.id) + '">이 미리보기 항목 삭제</button>';
-      }
-
-      html += '<div class="detail-actions">' +
-        '<a class="btn btn-mint btn-sm" href="' + KAKAO_URL + '" target="_blank" rel="noopener">카카오톡 사진견적</a>' +
-        '<a class="btn btn-outline btn-sm" href="' + PHONE_TEL + '">전화 상담 010-9880-6415</a>' +
-      '</div>';
+      html += actionButtons('<a class="btn btn-outline btn-sm" href="../services/">서비스·작업범위 보기</a>');
 
       detailBody.innerHTML = html;
       openDialog(detail);
-
-      bindDeleteButton(detailBody, '[data-gallery-delete]', function (btn) {
-        var delId = btn.getAttribute('data-gallery-delete');
-        saveList(STORE_KEYS.gallery, loadList(STORE_KEYS.gallery).filter(function (x) { return x.id !== delId; }));
-        closeDialog(detail);
-        render();
-        showToast('미리보기 임시저장 항목을 삭제했습니다.');
-      });
+      var body = detail.querySelector('.sheet-body');
+      if (body) body.scrollTop = 0;
     }
 
     grid.addEventListener('click', function (e) {
@@ -600,191 +413,47 @@
       });
     }
 
-    if (bannerClear) {
-      bannerClear.addEventListener('click', function () {
-        saveList(STORE_KEYS.gallery, []);
-        state.filter = 'all';
-        render();
-        showToast('미리보기 임시저장 항목을 모두 비웠습니다.');
-      });
-    }
-
-    function setWriteOpen(open) {
-      if (!writePanel || !openBtn) return;
-      writePanel.hidden = !open;
-      openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      openBtn.textContent = open ? '− 등록 패널 닫기' : '+ 작업사진 등록하기';
-      if (open) {
-        writePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        var titleInput = document.getElementById('gw-title');
-        if (titleInput) setTimeout(function () { titleInput.focus({ preventScroll: true }); }, 250);
-      }
-    }
-
-    if (openBtn) {
-      openBtn.addEventListener('click', function () {
-        setWriteOpen(writePanel.hidden);
-      });
-    }
-    if (closeBtn) {
-      closeBtn.addEventListener('click', function () {
-        setWriteOpen(false);
-      });
-    }
-
-    function clearPreview(listEl) {
-      objectUrls.forEach(function (u) { URL.revokeObjectURL(u); });
-      objectUrls = [];
-      if (beforePrev) beforePrev.innerHTML = '';
-      if (afterPrev) afterPrev.innerHTML = '';
-      if (listEl) listEl.innerHTML = '';
-    }
-
-    function renderPreview(input, target, label) {
-      if (!target) return;
-      target.innerHTML = '';
-      var files = Array.prototype.slice.call(input.files || []).slice(0, 4);
-      files.forEach(function (file, i) {
-        var url = URL.createObjectURL(file);
-        objectUrls.push(url);
-        var li = document.createElement('li');
-        li.innerHTML = '<img src="' + url + '" alt="' + esc(label + ' 미리보기 ' + (i + 1)) + '"><span>' + esc(label + ' ' + (i + 1)) + '</span>';
-        target.appendChild(li);
-      });
-    }
-
-    if (beforeInput) {
-      beforeInput.addEventListener('change', function () {
-        if (beforePrev) beforePrev.innerHTML = '';
-        renderPreview(beforeInput, beforePrev, '비포');
-      });
-    }
-    if (afterInput) {
-      afterInput.addEventListener('change', function () {
-        if (afterPrev) afterPrev.innerHTML = '';
-        renderPreview(afterInput, afterPrev, '애프터');
-      });
-    }
-
-    if (form) {
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var title = form.elements.title.value.trim();
-        var region = form.elements.region.value.trim();
-        var cat = form.elements.category.value;
-        var desc = form.elements.desc.value.trim();
-        var beforeFiles = Array.prototype.slice.call(form.elements.before.files || []);
-        var afterFiles = Array.prototype.slice.call(form.elements.after.files || []);
-
-        function fail(msg, field) {
-          if (errEl) {
-            errEl.textContent = msg;
-            errEl.hidden = false;
-          }
-          if (field && field.focus) field.focus();
-        }
-        if (!title) { fail('현장명을 입력해 주세요.', form.elements.title); return; }
-        if (!cat || !GALLERY_CATS[cat]) { fail('업종·서비스를 선택해 주세요.', form.elements.category); return; }
-        if (!beforeFiles.length && !afterFiles.length) {
-          fail('비포 또는 애프터 사진을 1장 이상 선택해 주세요.', form.elements.after);
-          return;
-        }
-        for (var i = 0; i < beforeFiles.length + afterFiles.length; i++) {
-          var f = beforeFiles[i] || afterFiles[i - beforeFiles.length];
-          if (f && f.type && !/^image\//.test(f.type)) {
-            fail('이미지 파일(jpg·png·webp 등)만 등록할 수 있습니다.');
-            return;
-          }
-        }
-        if (errEl) errEl.hidden = true;
-
-        var submitBtn = form.querySelector('button[type="submit"]');
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.textContent = '사진을 저장하는 중…';
-        }
-
-        var pool = beforeFiles.slice(0, 1).concat(afterFiles.slice(0, 4));
-        Promise.all(pool.map(function (file) { return readImageFile(file); })).then(function (urls) {
-          var before = beforeFiles.length ? urls[0] : '';
-          var afterUrls = beforeFiles.length ? urls.slice(1) : urls.slice(0);
-          var after = afterUrls[0] || '';
-          var extras = afterUrls.slice(1);
-
-          var item = {
-            id: makeId('local-g'),
-            local: true,
-            cat: cat,
-            title: title,
-            region: region,
-            desc: desc,
-            work: desc ? desc.split('\n')[0].slice(0, 60) : '',
-            before: before,
-            after: after,
-            extraPhotos: extras,
-            date: todayStr(),
-            createdAt: new Date().toISOString()
-          };
-          var list = loadList(STORE_KEYS.gallery);
-          list.unshift(item);
-          var ok = saveList(STORE_KEYS.gallery, list);
-          if (!ok) {
-            fail('브라우저 저장 공간이 부족해 임시저장하지 못했습니다. 사진 수를 줄이거나 미리보기 임시저장 항목을 비운 뒤 다시 시도해 주세요.');
-            return;
-          }
-          form.reset();
-          clearPreview();
-          setWriteOpen(false);
-          state.filter = 'all';
-          render();
-          showToast('현장 사진첩에 등록했습니다. (미리보기 임시저장 — 백엔드(F4) 연결 시 영구 반영)');
-          setTimeout(function () {
-            grid.scrollIntoView({ behavior: 'auto', block: 'start' });
-          }, 60);
-        }).catch(function () {
-          fail('사진을 불러오지 못했습니다. 다른 이미지 파일로 다시 시도해 주세요.');
-        }).then(function () {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = '사진첩에 등록하기 (미리보기)';
-          }
-        });
-      });
-    }
-
     render();
+
+    /* 홈 등에서 gallery/#site-office 링크로 진입하면 해당 현장 상세 열기 */
+    function openFromHash() {
+      var hash = '';
+      try { hash = decodeURIComponent(window.location.hash.replace('#', '')); } catch (e) { hash = window.location.hash.replace('#', ''); }
+      if (!hash) return;
+      var found = GALLERY_SITES.filter(function (x) { return x.id === hash; })[0];
+      if (found) openDetail(hash);
+    }
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
   }
 
   /* ==========================================================================
-     6. 공지사항 게시판
+     6. 공지사항
      ========================================================================== */
-  var SAMPLE_NOTICES = [
+  var NOTICES = [
     {
-      id: 'notice-1', fixed: true, date: '2026-12-27', views: 156,
-      title: '결 공식 홈페이지 개편 안내',
-      body: '청소전문가의모임 -결- 공식 홈페이지를 홈 · 서비스·작업범위 · 현장 사진첩 · 공지사항 · 고객 게시판 메뉴로 오가는 멀티페이지 구조로 개편했습니다.\n\n' +
-        '· 서비스·작업범위: 5개 서비스의 기본 포함 · 조건부 포함 · 별도 협의 · 제외 · 작업 보류 범위를 선택해서 확인하실 수 있습니다.\n' +
-        '· 현장 사진첩: 실제 작업 현장의 비포·애프터 비교와 완료 사진을 업종·서비스별로 볼 수 있습니다.\n' +
-        '· 공지사항 · 고객 게시판: 운영 공지와 자주 묻는 문의·답변을 확인하실 수 있습니다.\n\n' +
-        '현재는 오픈 전 검토용 미리보기(프로토타입)이며, 게시판의 글·사진 등록 기능은 이 브라우저에만 임시저장됩니다. 정식 오픈과 백엔드 연결 시 영구 반영됩니다.'
+      id: 'notice-1', fixed: true, date: '2026-12-27',
+      title: '홈페이지 개편 및 이용 안내',
+      body: [
+        '청소전문가의모임 -결- 홈페이지를 새로 단장했습니다.',
+        '· 홈 — 결의 4대 원칙과 5대 서비스, 최신 현장 사진, 공지·상담 안내를 한눈에 보실 수 있습니다.',
+        '· 서비스·작업범위 — 상업·사무공간 대청소, 준공·인테리어 후 청소, 카페·음식점(주방·후드), 바닥 기계세척·왁스코팅, 입주·이사청소의 기본 포함·조건부 포함·별도 협의·제외·작업 보류 범위를 서비스별로 확인하실 수 있습니다.',
+        '· 현장 사진첩 — 실제 작업 현장의 사진을 업종·서비스별로 모았습니다.',
+        '· 공지사항 — 운영 공지와 견적 안내를 올립니다.',
+        '· 상담 Q&A — 청소 범위와 견적에 관해 자주 묻는 질문을 -결-이 직접 정리했습니다.',
+        '상담은 카카오톡 사진견적(open.kakao.com/o/sKZT1Wpi) 또는 전화(010-9880-6415)로 받고 있습니다. 작성해야 하는 문의 폼은 없으며, 작업 범위와 비용은 견적 단계에서 먼저 안내드립니다.'
+      ].join('\n\n')
     },
     {
-      id: 'notice-2', fixed: false, date: '2026-12-22', views: 96,
-      title: '양산·부산·김해·울산·경남 무료 방문견적 및 사진견적 안내',
-      body: '양산 · 부산 전 지역 · 김해 · 울산 · 경남 전 지역에서 카카오톡 사진견적과 무료 방문견적을 진행합니다.\n\n' +
-        '[카카오톡 사진견적]\n전체 사진 1장, 근접 사진 1장과 지역·면적·희망일을 카카오톡 오픈채팅(open.kakao.com/o/sKZT1Wpi)으로 보내주시면 확인 후 작업 가능 범위와 견적을 안내드립니다.\n\n' +
-        '[무료 방문견적]\n현장 구조와 오염 상태, 바닥재와 작업 동선을 직접 확인합니다. 방문 일정은 상담으로 협의합니다.\n\n' +
-        '[전화 상담]\n대표번호 010-9880-6415\n\n' +
+      id: 'notice-2', fixed: false, date: '2026-12-27',
+      title: '사진견적·무료 방문견적 안내',
+      body: [
+        '양산 · 부산 전 지역 · 김해 · 울산 · 경남 전 지역에서 카카오톡 사진견적과 무료 방문견적을 진행합니다.',
+        '[카카오톡 사진견적]\n전체 사진 1장, 근접 사진 1장과 지역·면적·희망일을 카카오톡 오픈채팅(open.kakao.com/o/sKZT1Wpi)으로 보내주시면 확인 후 작업 가능 범위와 견적을 안내드립니다.',
+        '[무료 방문견적]\n현장 구조와 오염 상태, 바닥재와 작업 동선을 직접 확인한 뒤 작업 범위와 비용을 안내드립니다. 방문 일정은 상담으로 협의합니다.',
+        '[전화 상담]\n대표번호 010-9880-6415',
         '작업 범위와 비용은 견적 단계에서 먼저 안내드리고, 고객님이 동의한 범위 안에서만 작업합니다.'
-    },
-    {
-      id: 'notice-3', fixed: false, date: '2026-12-15', views: 74,
-      title: '연말·연초 상업공간 대청소·바닥 왁스코팅 예약 안내',
-      body: '연말·연초에는 상업·사무공간 대청소와 바닥 왁스코팅 문의가 몰립니다.\n\n' +
-        '희망 작업일이 정해져 있으신 경우 일정이 차기 전에 미리 상담해 주시길 권해드립니다.\n\n' +
-        '· 상업·사무공간 대청소 · 준공·인테리어 후 청소 · 카페·음식점(주방·후드) · 바닥 기계세척·왁스코팅 · 입주·이사청소\n' +
-        '· 영업시간 이후·야간 작업은 일정 협의가 필요합니다.\n\n' +
-        '카카오톡 사진견적: open.kakao.com/o/sKZT1Wpi\n전화 상담: 010-9880-6415'
+      ].join('\n\n')
     }
   ];
 
@@ -792,141 +461,52 @@
     var listEl = document.getElementById('notice-list');
     if (!listEl) return;
 
-    var bannerClear = document.getElementById('notice-clear');
-    var writePanel = document.getElementById('notice-write');
-    var openBtn = document.getElementById('notice-write-open');
-    var closeBtn = document.getElementById('notice-write-close');
-    var form = document.getElementById('notice-form');
-    var errEl = document.getElementById('nw-error');
     var detail = document.getElementById('notice-detail');
     var detailTitle = document.getElementById('notice-detail-title');
     var detailBody = document.getElementById('notice-detail-body');
 
-    function allNotices() {
-      var local = loadList(STORE_KEYS.notices).filter(function (n) { return n && n.id && n.title; }).map(function (n) {
-        n.local = true;
-        return n;
-      });
-      return local.concat(SAMPLE_NOTICES).sort(function (a, b) {
-        if (!!a.fixed !== !!b.fixed) return a.fixed ? -1 : 1;
-        var ka = a.createdAt || a.date || '';
-        var kb = b.createdAt || b.date || '';
-        return ka < kb ? 1 : ka > kb ? -1 : 0;
-      });
-    }
+    var sorted = NOTICES.slice().sort(function (a, b) {
+      if (!!a.fixed !== !!b.fixed) return a.fixed ? -1 : 1;
+      return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
+    });
 
     function render() {
-      var list = allNotices();
-      var num = list.filter(function (n) { return !n.fixed; }).length;
-      listEl.innerHTML = list.map(function (n) {
+      var num = sorted.filter(function (n) { return !n.fixed; }).length;
+      listEl.innerHTML = sorted.map(function (n) {
         var flag = n.fixed
           ? '<span class="notice-flag is-fixed">고정</span>'
           : '<span class="notice-flag is-num">' + (num--) + '</span>';
-        var date = dateOf(n);
-        var views = n.local ? '—' : (n.views || 0);
         return '<li><button class="notice-row" type="button" data-notice-id="' + esc(n.id) + '">' +
           flag +
           '<span class="notice-main">' +
-            '<span class="notice-title">' + esc(n.title) + (n.local ? ' <span class="pill is-amber">미리보기 임시저장</span>' : '') + '</span>' +
-            '<span class="notice-meta"><span>' + esc(date) + '</span><span>조회 ' + esc(views) + '</span></span>' +
+            '<span class="notice-title">' + esc(n.title) + '</span>' +
+            '<span class="notice-meta"><span>' + esc(n.date) + '</span><span>운영 공지</span></span>' +
           '</span>' +
-          '<span class="notice-date">' + esc(date) + '</span>' +
-          '<span class="notice-views">' + esc(views) + '</span>' +
+          '<span class="notice-date">' + esc(n.date) + '</span>' +
         '</button></li>';
       }).join('');
-      if (bannerClear) bannerClear.hidden = loadList(STORE_KEYS.notices).length === 0;
     }
 
     function openNotice(id) {
-      var n = allNotices().filter(function (x) { return x.id === id; })[0];
+      var n = sorted.filter(function (x) { return x.id === id; })[0];
       if (!n || !detail) return;
       detailTitle.textContent = n.title;
-      var date = dateOf(n);
       detailBody.innerHTML =
         '<div class="notice-view-meta">' +
           (n.fixed ? '<span class="pill is-amber">고정 공지</span>' : '') +
-          '<span>' + esc(date) + '</span>' +
-          '<span>조회 ' + esc(n.local ? '—' : (n.views || 0)) + '</span>' +
-          (n.local ? '<span class="pill is-amber">미리보기 임시저장</span>' : '') +
+          '<span>' + esc(n.date) + '</span>' +
         '</div>' +
         '<div class="notice-view-body">' + esc(n.body || '') + '</div>' +
-        (n.local ? '<button class="detail-delete" type="button" data-notice-delete="' + esc(n.id) + '">이 미리보기 공지 삭제</button>' : '');
+        actionButtons('<a class="btn btn-outline btn-sm" href="../board/">상담 Q&amp;A 보기</a>');
       openDialog(detail);
-      bindDeleteButton(detailBody, '[data-notice-delete]', function (btn) {
-        var delId = btn.getAttribute('data-notice-delete');
-        saveList(STORE_KEYS.notices, loadList(STORE_KEYS.notices).filter(function (x) { return x.id !== delId; }));
-        closeDialog(detail);
-        render();
-        showToast('미리보기 임시저장 공지를 삭제했습니다.');
-      });
+      var body = detail.querySelector('.sheet-body');
+      if (body) body.scrollTop = 0;
     }
 
     listEl.addEventListener('click', function (e) {
       var row = e.target.closest('[data-notice-id]');
       if (row) openNotice(row.getAttribute('data-notice-id'));
     });
-
-    function setWriteOpen(open) {
-      if (!writePanel || !openBtn) return;
-      writePanel.hidden = !open;
-      openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      openBtn.textContent = open ? '− 작성 패널 닫기' : '+ 공지글 작성하기';
-      if (open) {
-        writePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        var t = document.getElementById('nw-title');
-        if (t) setTimeout(function () { t.focus({ preventScroll: true }); }, 250);
-      }
-    }
-    if (openBtn) openBtn.addEventListener('click', function () { setWriteOpen(writePanel.hidden); });
-    if (closeBtn) closeBtn.addEventListener('click', function () { setWriteOpen(false); });
-
-    if (bannerClear) {
-      bannerClear.addEventListener('click', function () {
-        saveList(STORE_KEYS.notices, []);
-        render();
-        showToast('미리보기 임시저장 공지를 모두 비웠습니다.');
-      });
-    }
-
-    if (form) {
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var title = form.elements.title.value.trim();
-        var body = form.elements.body.value.trim();
-        var fixed = !!form.elements.fixed.checked;
-
-        function fail(msg, field) {
-          if (errEl) { errEl.textContent = msg; errEl.hidden = false; }
-          if (field && field.focus) field.focus();
-        }
-        if (!title) { fail('공지 제목을 입력해 주세요.', form.elements.title); return; }
-        if (!body) { fail('공지 내용을 입력해 주세요.', form.elements.body); return; }
-        if (errEl) errEl.hidden = true;
-
-        var now = new Date();
-        var item = {
-          id: makeId('local-n'),
-          local: true,
-          fixed: fixed,
-          title: title,
-          body: body,
-          date: todayStr(),
-          views: 0,
-          createdAt: now.toISOString()
-        };
-        var list = loadList(STORE_KEYS.notices);
-        list.unshift(item);
-        if (!saveList(STORE_KEYS.notices, list)) {
-          fail('브라우저 저장 공간이 부족해 임시저장하지 못했습니다.');
-          return;
-        }
-        form.reset();
-        setWriteOpen(false);
-        render();
-        showToast('공지글을 등록했습니다. (미리보기 임시저장 — 백엔드 연결 시 영구 반영)');
-        openNotice(item.id);
-      });
-    }
 
     render();
 
@@ -935,7 +515,7 @@
       var hash = '';
       try { hash = decodeURIComponent(window.location.hash.replace('#', '')); } catch (e) { hash = window.location.hash.replace('#', ''); }
       if (!hash) return;
-      var found = allNotices().filter(function (n) { return n.id === hash; })[0];
+      var found = sorted.filter(function (n) { return n.id === hash; })[0];
       if (found) openNotice(hash);
     }
     openFromHash();
@@ -943,35 +523,44 @@
   }
 
   /* ==========================================================================
-     7. 고객 문의·후기 게시판
+     7. 상담 Q&A — -결-이 직접 작성한 이용 안내
      ========================================================================== */
-  var BOARD_CATS = ['견적문의', '작업범위 질문', '일정문의'];
-
-  /* 화면 구성을 위한 예시 문의·답변 (실제 고객 후기 아님 — FAQ·작업범위 기준 문구) */
-  var SAMPLE_BOARD = [
+  var QA_LIST = [
     {
-      id: 'board-1', cat: '견적문의', status: 'done', date: '2026-12-26',
-      title: '양산 상가 40평 바닥 왁스코팅 견적 문의',
-      content: '양산 물금읍 쪽 40평 상가 바닥 왁스코팅을 생각하고 있습니다. 사진으로도 견적이 가능한가요?',
-      answer: '네, 전체 사진 1장과 근접 사진 1장, 지역·면적·희망일을 카카오톡으로 보내주시면 사진 상담을 먼저 진행합니다. 현장 상태에 따라 무료 방문견적으로 세부 범위를 확인합니다.'
+      id: 'qa-1', cat: '사진견적', date: '2026-12-27',
+      title: '사진견적에는 무엇을 보내나요?',
+      answer: [
+        '카카오톡 오픈채팅(open.kakao.com/o/sKZT1Wpi)으로 아래 내용을 보내주시면 됩니다.',
+        '· 전체 사진 1장 — 공간 전체가 보이도록 멀리서 찍은 사진\n· 근접 사진 1장 — 오염이 심한 부분이나 걱정되는 구역을 가까이에서 찍은 사진\n· 지역·면적(평수)·공간 유형·희망 작업일',
+        '사진과 정보를 확인한 뒤 작업 가능 범위와 견적을 안내드립니다. 사진만으로 확인이 어려운 부분은 무료 방문견적으로 세부 범위를 확인합니다. 사진은 2장을 기본으로 하며, 현장 상태에 따라 추가 사진을 요청드릴 수 있습니다.'
+      ].join('\n\n')
     },
     {
-      id: 'board-2', cat: '작업범위 질문', status: 'done', date: '2026-12-24',
-      title: '준공청소에 창틀·내부 유리창도 포함되나요?',
-      content: '신축 상가 준공청소를 알아보고 있습니다. 창틀과 내부 유리창 청소도 기본 범위에 들어가나요?',
-      answer: '준공·인테리어 후 청소 기본 범위에 창틀 두꺼운 먼지 제거와 내부 유리창 닦기가 포함됩니다. 외벽 청소나 로프 작업이 필요한 고소 구역 유리창은 안전 조건을 확인한 뒤 별도 협의합니다.'
+      id: 'qa-2', cat: '작업범위', date: '2026-12-27',
+      title: '기본 범위와 별도 작업은 어떻게 나뉘나요?',
+      answer: [
+        '작업 범위는 기본 포함 · 조건부 포함 · 별도 협의 · 제외 · 작업 보류의 5가지로 나눠 견적 단계에서 먼저 안내합니다.',
+        '· 기본 포함 — 별도 협의 없이 기본 견적에 포함되는 작업\n· 조건부 포함 — 현장 구조와 오염 상태를 확인한 뒤 포함 여부가 정해지는 작업 (예: 탈거 가능한 후드 필터의 가벼운 기름때 제거)\n· 별도 협의 — 기본 범위 밖으로, 필요할 때 추가 비용·일정을 협의하는 작업 (예: 후드 내부·덕트 분해 세척, 수지 왁스 2~3코트 등 다회 코팅, 버퍼(광택기)를 이용한 광택 마무리, 외벽·로프 고소 작업)\n· 제외 — 병원 정기청소, 에어컨 내부 분해청소 등 수행하지 않는 작업\n· 작업 보류 — 제빙기 분해세척 등 준비 중인 서비스',
+        "서비스별 상세 범위는 '서비스·작업범위' 페이지에서 확인하실 수 있습니다. 포함 범위 밖의 작업은 고객님 동의 없이 진행하지 않습니다."
+      ].join('\n\n')
     },
     {
-      id: 'board-3', cat: '일정문의', status: 'done', date: '2026-12-22',
-      title: '연말 상업공간 대청소·바닥 왁스코팅 예약 문의',
-      content: '연말에 사무실 대청소와 바닥 왁스코팅을 같이 하려고 합니다. 예약이 가능할까요?',
-      answer: '연말·연초에는 문의가 몰리는 시기입니다. 희망 작업일이 있으시면 일정이 차기 전에 미리 상담해 주세요. 영업시간 이후·야간 작업은 일정 협의가 필요합니다.'
+      id: 'qa-3', cat: '방문견적', date: '2026-12-27',
+      title: '방문견적이 필요한 경우는 언제인가요?',
+      answer: [
+        '사진만으로 작업 범위와 비용을 정하기 어려운 경우 무료 방문견적을 진행합니다. 예를 들어 다음과 같습니다.',
+        '· 바닥재와 기존 코팅 상태에 따라 세척·박리·코팅 공정이 달라지는 바닥 왁스코팅\n· 후드 내부·덕트처럼 구조와 접근 조건을 직접 봐야 하는 주방·후드 청소\n· 인테리어 직후 공사 잔여물과 분진 정도를 확인해야 하는 준공·인테리어 후 청소\n· 넓은 면적이거나 가구·집기가 많은 사무실·상가',
+        '방문견적은 무료이며, 현장 구조와 오염 상태, 바닥재와 작업 동선을 직접 확인한 뒤 작업 범위와 비용을 안내드립니다. 방문 일정은 상담으로 협의하고, 양산·부산 전 지역·김해·울산·경남 전 지역에서 진행합니다.'
+      ].join('\n\n')
     },
     {
-      id: 'board-4', cat: '견적문의', status: 'wait', date: '2026-12-20',
-      title: '음식점 주방 후드 내부 청소 견적 문의',
-      content: '음식점 주방 후드 내부 기름때가 오래돼서 분해 세척이 필요할 것 같습니다. 사진으로 견적 가능할까요?',
-      answer: ''
+      id: 'qa-4', cat: '예산·범위 조정', date: '2026-12-27',
+      title: '예산에 맞춰 작업 범위를 조정할 수 있나요?',
+      answer: [
+        '네. 작업 범위를 기본 포함·조건부 포함·별도 협의로 나눠 안내하고 있기 때문에, 예산에 맞춰 우선순위가 높은 구역부터 범위를 조정할 수 있습니다.',
+        '예를 들어 바닥 왁스코팅은 오염 상태에 따라 기계세척과 코팅 범위를 나눠 진행할 수 있고, 카페·음식점은 홀·주방 기본 청소와 후드 내부 분해 세척을 나눠서 진행할 수 있습니다. 포함 범위 밖의 작업은 견적 단계에서 따로 안내드리고, 고객님 동의 없이 추가하지 않습니다.',
+        '원하시는 예산과 꼭 필요한 구역을 알려 주시면 가능한 범위와 방법을 함께 정리해 드립니다. 카카오톡 사진견적 또는 전화(010-9880-6415)로 문의해 주세요.'
+      ].join('\n\n')
     }
   ];
 
@@ -979,183 +568,46 @@
     var listEl = document.getElementById('board-list');
     if (!listEl) return;
 
-    var filterWrap = document.getElementById('board-filters');
-    var bannerClear = document.getElementById('board-clear');
-    var writePanel = document.getElementById('board-write');
-    var openBtn = document.getElementById('board-write-open');
-    var closeBtn = document.getElementById('board-write-close');
-    var form = document.getElementById('board-form');
-    var errEl = document.getElementById('bw-error');
     var detail = document.getElementById('board-detail');
     var detailTitle = document.getElementById('board-detail-title');
     var detailBody = document.getElementById('board-detail-body');
 
-    var state = { filter: 'all' };
-
-    function allPosts() {
-      var local = loadList(STORE_KEYS.board).filter(function (p) { return p && p.id && p.title; }).map(function (p) {
-        p.local = true;
-        return p;
-      });
-      return local.concat(SAMPLE_BOARD).sort(function (a, b) {
-        var ka = a.createdAt || a.date || '';
-        var kb = b.createdAt || b.date || '';
-        return ka < kb ? 1 : ka > kb ? -1 : 0;
-      });
-    }
-
-    function statusPill(status) {
-      return status === 'done'
-        ? '<span class="pill is-mint">답변 완료</span>'
-        : '<span class="pill is-amber">답변 대기</span>';
-    }
-
-    function renderFilters(posts) {
-      if (!filterWrap) return;
-      var keys = ['all'].concat(BOARD_CATS);
-      filterWrap.innerHTML = keys.map(function (key) {
-        var label = key === 'all' ? '전체' : key;
-        var count = key === 'all' ? posts.length : posts.filter(function (p) { return p.cat === key; }).length;
-        return '<button class="filter-tab" type="button" data-board-filter="' + esc(key) + '" aria-pressed="' +
-          (state.filter === key ? 'true' : 'false') + '">' + esc(label) +
-          ' <span class="filter-count">' + count + '</span></button>';
+    function render() {
+      listEl.innerHTML = QA_LIST.map(function (q) {
+        return '<li><button class="board-card" type="button" data-board-id="' + esc(q.id) + '">' +
+          '<span class="board-card-top">' +
+            '<span class="pill is-line">' + esc(q.cat) + '</span>' +
+            '<span class="pill is-mint">-결- 직접 작성 이용 안내</span>' +
+          '</span>' +
+          '<span class="board-card-title">' + esc(q.title) + '</span>' +
+          '<span class="board-card-excerpt">' + esc(excerptOf(q.answer)) + '</span>' +
+          '<span class="board-card-meta"><span>' + esc(q.date) + '</span><span>청소전문가의모임 -결-</span></span>' +
+        '</button></li>';
       }).join('');
     }
 
-    function render() {
-      var posts = allPosts();
-      renderFilters(posts);
-      var shown = state.filter === 'all' ? posts : posts.filter(function (p) { return p.cat === state.filter; });
-      if (!shown.length) {
-        listEl.innerHTML = '<li class="empty-state">이 카테고리의 문의글이 아직 없습니다.</li>';
-      } else {
-        listEl.innerHTML = shown.map(function (p) {
-          return '<li><button class="board-card" type="button" data-board-id="' + esc(p.id) + '">' +
-            '<span class="board-card-top">' +
-              '<span class="pill is-line">' + esc(p.cat) + '</span>' +
-              statusPill(p.status) +
-              (p.local ? '<span class="pill is-amber">미리보기 임시저장</span>' : '') +
-            '</span>' +
-            '<span class="board-card-title">' + esc(p.title) + '</span>' +
-            '<span class="board-card-excerpt">' + esc(p.content || '') + '</span>' +
-            '<span class="board-card-meta"><span>' + esc(dateOf(p)) + '</span><span>' + (p.local ? '내가 임시저장' : '고객 문의 예시') + '</span></span>' +
-          '</button></li>';
-        }).join('');
-      }
-      if (bannerClear) bannerClear.hidden = loadList(STORE_KEYS.board).length === 0;
-    }
-
     function openPost(id) {
-      var p = allPosts().filter(function (x) { return x.id === id; })[0];
-      if (!p || !detail) return;
-      detailTitle.textContent = p.title;
-      var html = '<div class="tag-row">' +
-          '<span class="pill is-line">' + esc(p.cat) + '</span>' +
-          statusPill(p.status) +
-          '<span class="pill is-line">' + esc(dateOf(p)) + '</span>' +
-          (p.local ? '<span class="pill is-amber">미리보기 임시저장</span>' : '') +
+      var q = QA_LIST.filter(function (x) { return x.id === id; })[0];
+      if (!q || !detail) return;
+      detailTitle.textContent = q.title;
+      detailBody.innerHTML =
+        '<div class="tag-row">' +
+          '<span class="pill is-line">' + esc(q.cat) + '</span>' +
+          '<span class="pill is-mint">-결- 직접 작성 이용 안내</span>' +
+          '<span class="pill is-line">' + esc(q.date) + '</span>' +
         '</div>' +
-        '<div class="qa-block is-q"><h3>문의</h3><p>' + esc(p.content || '') + '</p></div>';
-      if (p.answer) {
-        html += '<div class="qa-block is-a"><h3>✓ 답변</h3><p>' + esc(p.answer) + '</p></div>';
-      } else {
-        html += '<div class="qa-block is-wait"><h3>답변 대기</h3><p>아직 답변이 등록되지 않았습니다. 빠른 상담은 카카오톡 사진견적 또는 전화로 문의해 주세요.</p></div>';
-      }
-      if (p.local) {
-        html += '<button class="detail-delete" type="button" data-board-delete="' + esc(p.id) + '">이 미리보기 글 삭제</button>';
-      }
-      html += '<div class="detail-actions">' +
-        '<a class="btn btn-mint btn-sm" href="' + KAKAO_URL + '" target="_blank" rel="noopener">카카오톡 사진견적</a>' +
-        '<a class="btn btn-outline btn-sm" href="' + PHONE_TEL + '">전화 상담 010-9880-6415</a>' +
-      '</div>';
-      detailBody.innerHTML = html;
+        '<div class="qa-block is-q"><h3>질문</h3><p>' + esc(q.title) + '</p></div>' +
+        '<div class="qa-block is-a"><h3>답변 · 청소전문가의모임 -결-</h3><p>' + esc(q.answer) + '</p></div>' +
+        actionButtons('<a class="btn btn-outline btn-sm" href="../services/">서비스·작업범위 보기</a>');
       openDialog(detail);
-      bindDeleteButton(detailBody, '[data-board-delete]', function (btn) {
-        var delId = btn.getAttribute('data-board-delete');
-        saveList(STORE_KEYS.board, loadList(STORE_KEYS.board).filter(function (x) { return x.id !== delId; }));
-        closeDialog(detail);
-        render();
-        showToast('미리보기 임시저장 문의글을 삭제했습니다.');
-      });
+      var body = detail.querySelector('.sheet-body');
+      if (body) body.scrollTop = 0;
     }
 
     listEl.addEventListener('click', function (e) {
       var card = e.target.closest('[data-board-id]');
       if (card) openPost(card.getAttribute('data-board-id'));
     });
-
-    if (filterWrap) {
-      filterWrap.addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-board-filter]');
-        if (!btn) return;
-        state.filter = btn.getAttribute('data-board-filter');
-        render();
-      });
-    }
-
-    function setWriteOpen(open) {
-      if (!writePanel || !openBtn) return;
-      writePanel.hidden = !open;
-      openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      openBtn.textContent = open ? '− 작성 패널 닫기' : '문의글 남기기';
-      if (open) {
-        writePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        var t = document.getElementById('bw-title');
-        if (t) setTimeout(function () { t.focus({ preventScroll: true }); }, 250);
-      }
-    }
-    if (openBtn) openBtn.addEventListener('click', function () { setWriteOpen(writePanel.hidden); });
-    if (closeBtn) closeBtn.addEventListener('click', function () { setWriteOpen(false); });
-
-    if (bannerClear) {
-      bannerClear.addEventListener('click', function () {
-        saveList(STORE_KEYS.board, []);
-        render();
-        showToast('미리보기 임시저장 문의글을 모두 비웠습니다.');
-      });
-    }
-
-    if (form) {
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var cat = form.elements.category.value;
-        var title = form.elements.title.value.trim();
-        var content = form.elements.content.value.trim();
-
-        function fail(msg, field) {
-          if (errEl) { errEl.textContent = msg; errEl.hidden = false; }
-          if (field && field.focus) field.focus();
-        }
-        if (!cat || BOARD_CATS.indexOf(cat) === -1) { fail('문의 카테고리를 선택해 주세요.', form.elements.category); return; }
-        if (!title) { fail('문의 제목을 입력해 주세요.', form.elements.title); return; }
-        if (!content) { fail('문의 내용을 입력해 주세요.', form.elements.content); return; }
-        if (errEl) errEl.hidden = true;
-
-        var item = {
-          id: makeId('local-b'),
-          local: true,
-          cat: cat,
-          status: 'wait',
-          title: title,
-          content: content,
-          answer: '',
-          date: todayStr(),
-          createdAt: new Date().toISOString()
-        };
-        var list = loadList(STORE_KEYS.board);
-        list.unshift(item);
-        if (!saveList(STORE_KEYS.board, list)) {
-          fail('브라우저 저장 공간이 부족해 임시저장하지 못했습니다.');
-          return;
-        }
-        form.reset();
-        setWriteOpen(false);
-        state.filter = 'all';
-        render();
-        showToast('문의글이 미리보기 게시판에 임시저장되었습니다. 실제 문의는 카카오톡·전화로 연락해 주세요.');
-        setTimeout(function () { listEl.scrollIntoView({ behavior: 'auto', block: 'start' }); }, 60);
-      });
-    }
 
     render();
   }

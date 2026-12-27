@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>고객 게시판 | 청소전문가의모임 -결-</title>
-<meta name="description" content="청소전문가의모임 -결- 고객 문의·상담 게시판. 견적문의, 작업범위 질문, 일정문의와 카카오톡 사진견적·전화 상담 바로 연결.">
+<title>상담 Q&amp;A | 부산·양산·김해·울산·경남 청소 견적·작업범위 안내 | 청소전문가의모임 -결-</title>
+<meta name="description" content="청소 범위와 견적에 관한 자주 묻는 질문을 -결-이 직접 정리했습니다. 사진견적, 기본 범위와 별도 작업, 방문견적, 예산에 맞춘 범위 조정 안내. 부산·양산·김해·울산·경남 청소 상담.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1B3B2B">
 <link rel="icon" type="image/png" href="../images/brand/favicon.png">
@@ -12,11 +12,6 @@
 </head>
 <body>
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
-
-<div class="preview-bar" role="note">
-  <span class="preview-bar-tag">PREVIEW</span>
-  <span>공식 홈페이지 오픈 전 검토용 멀티페이지 프로토타입입니다. 게시판·공지·사진첩 등록은 이 브라우저에만 임시저장되며 서버로 전송되지 않습니다.</span>
-</div>
 
 <header class="site-header">
   <div class="container header-inner">
@@ -36,7 +31,7 @@
       <a href="../services/">서비스·작업범위</a>
       <a href="../gallery/">현장 사진첩</a>
       <a href="../notice/">공지사항</a>
-      <a href="../board/" aria-current="page">고객 게시판</a>
+      <a href="../board/" aria-current="page">상담 Q&amp;A</a>
       <a class="header-call" href="tel:01098806415">전화 상담 010-9880-6415</a>
     </nav>
   </div>
@@ -46,14 +41,11 @@
 
   <section class="page-hero">
     <div class="container">
-      <nav class="breadcrumb" aria-label="현재 위치"><a href="../">홈</a><span aria-hidden="true">›</span><span>고객 게시판</span></nav>
+      <nav class="breadcrumb" aria-label="현재 위치"><a href="../">홈</a><span aria-hidden="true">›</span><span>상담 Q&amp;A</span></nav>
       <div class="page-hero-row">
         <div>
-          <h1 class="page-title">고객 게시판</h1>
-          <p class="page-lead">고객 문의글과 답변 상태를 확인하는 공간입니다. <b>견적문의 · 작업범위 질문 · 일정문의</b>를 카테고리별로 볼 수 있습니다.</p>
-        </div>
-        <div class="page-hero-actions">
-          <button class="btn btn-mint" type="button" id="board-write-open" aria-expanded="false" aria-controls="board-write">문의글 남기기</button>
+          <h1 class="page-title">상담 Q&amp;A</h1>
+          <p class="page-lead">청소 범위와 견적에 관해 자주 묻는 질문을 정리했습니다. 현장별 상담은 카카오톡이나 전화로 문의해 주세요.</p>
         </div>
       </div>
     </div>
@@ -74,51 +66,13 @@
         </a>
       </div>
 
-      <div class="local-banner" role="note">
-        <span class="lb-tag">PREVIEW</span>
-        <p>미리보기 게시판입니다. 아래에서 작성한 문의글은 이 브라우저에만 <b>임시저장</b>되며 대표님께 전달되지 않습니다. 실제 문의·답변은 위 카카오톡 사진견적 또는 전화로 연락해 주세요.</p>
-        <button class="lb-clear" type="button" id="board-clear" hidden>미리보기 임시저장 문의글 전체 삭제</button>
+      <div class="info-banner" role="note">
+        <span class="ib-tag">이용 안내</span>
+        <p>아래 Q&amp;A 4건은 고객의 문의를 각색한 것이 아니라, <b>청소전문가의모임 -결-이 직접 작성한 이용 안내</b>입니다.</p>
       </div>
 
-      <!-- 문의글 남기기 패널 (프로토타입 동작) -->
-      <section class="write-panel" id="board-write" aria-labelledby="board-write-title" hidden>
-        <div class="write-panel-head">
-          <h2 id="board-write-title">문의글 남기기 (미리보기)</h2>
-          <p>카테고리·제목·내용을 입력해 등록하면 게시판 목록 맨 위에 새 문의글이 추가됩니다.</p>
-        </div>
-        <form id="board-form" novalidate>
-          <div class="form-grid is-two">
-            <div class="field">
-              <label for="bw-cat">카테고리 <span class="req">*</span></label>
-              <select id="bw-cat" name="category">
-                <option value="견적문의">견적문의</option>
-                <option value="작업범위 질문">작업범위 질문</option>
-                <option value="일정문의">일정문의</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="bw-title">제목 <span class="req">*</span></label>
-              <input type="text" id="bw-title" name="title" maxlength="70" placeholder="예: 양산 상가 40평 바닥 왁스코팅 견적 문의" autocomplete="off">
-            </div>
-            <div class="field is-full">
-              <label for="bw-content">문의 내용 <span class="req">*</span></label>
-              <textarea id="bw-content" name="content" rows="6" maxlength="1000" placeholder="지역·면적·공간 유형·희망일을 함께 적어 주시면 상담이 빠릅니다. (연락처는 적지 마세요)"></textarea>
-            </div>
-          </div>
-          <p class="form-note"><b>미리보기 임시저장 안내</b> — 작성한 글은 이 브라우저(localStorage)에만 저장되며 <b>대표님께 전달되지 않습니다.</b> 실제 문의·답변을 원하시면 카카오톡 사진견적(open.kakao.com/o/sKZT1Wpi) 또는 전화(010-9880-6415)로 연락해 주세요.</p>
-          <p class="form-error" id="bw-error" role="alert" hidden></p>
-          <div class="form-actions">
-            <button class="btn btn-mint" type="submit">문의글 등록하기 (미리보기)</button>
-            <button class="btn btn-outline" type="button" id="board-write-close">닫기</button>
-            <a class="btn btn-outline" href="https://open.kakao.com/o/sKZT1Wpi" target="_blank" rel="noopener">카카오톡 사진견적으로 문의</a>
-            <a class="btn btn-primary" href="tel:01098806415">전화 상담</a>
-          </div>
-        </form>
-      </section>
-
-      <div class="filter-tabs" id="board-filters" role="group" aria-label="문의 카테고리 필터"></div>
-      <ul class="board-list" id="board-list" aria-live="polite"></ul>
-      <p class="board-note">※ ‘고객 문의 예시’로 표시된 글은 게시판 화면 구성을 위한 예시이며 실제 고객 후기가 아닙니다. 실제 문의·답변 상태는 이 게시판에 연결되지 않습니다.</p>
+      <ul class="board-list" id="board-list"></ul>
+      <p class="board-note">찾으시는 내용이 없으면 카카오톡 사진견적 또는 전화(010-9880-6415)로 문의해 주세요. 상담은 대표가 직접 합니다.</p>
     </div>
   </section>
 
@@ -147,12 +101,11 @@
       <li><a href="../services/">서비스·작업범위</a></li>
       <li><a href="../gallery/">현장 사진첩</a></li>
       <li><a href="../notice/">공지사항</a></li>
-      <li><a href="../board/" aria-current="page">고객 게시판</a></li>
+      <li><a href="../board/" aria-current="page">상담 Q&amp;A</a></li>
     </nav>
     <p class="footer-note">
-      본 페이지는 홈페이지 프로토타입(미리보기)입니다. 게시된 사진은 실제 작업 현장 사진이며,
-      현장 상태에 따라 작업 범위와 비용은 상담 후 확정됩니다. 게시판·공지·사진첩의 등록 기능은
-      미리보기용 임시저장(localStorage)으로 동작하며 서버로 전송되지 않습니다.
+      게시된 사진은 실제 작업 현장 사진이며, 현장 상태에 따라 작업 범위와 비용은 상담 후 확정됩니다.
+      상담은 카카오톡 사진견적 또는 전화로 받고 있습니다.
     </p>
     <p class="footer-copy">© 2026 청소전문가의모임 -결-. All rights reserved.</p>
   </div>
@@ -174,19 +127,17 @@
   </a>
 </nav>
 
-<!-- 문의글 상세 -->
+<!-- 상담 Q&A 상세 -->
 <dialog class="sheet-dialog" id="board-detail" aria-labelledby="board-detail-title">
   <div class="sheet-head">
     <div>
-      <p class="sheet-kicker">CUSTOMER BOARD · 고객 게시판</p>
-      <h2 class="sheet-title" id="board-detail-title">문의글</h2>
+      <p class="sheet-kicker">SUPPORT Q&amp;A · 상담 Q&amp;A</p>
+      <h2 class="sheet-title" id="board-detail-title">상담 Q&amp;A</h2>
     </div>
     <button class="sheet-close" type="button" aria-label="닫기">✕</button>
   </div>
   <div class="sheet-body" id="board-detail-body"></div>
 </dialog>
-
-<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="../js/main.js"></script>
 </body>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>공지사항 | 청소전문가의모임 -결-</title>
-<meta name="description" content="청소전문가의모임 -결- 운영 공지와 무료 방문견적·사진견적 안내, 계절 예약 안내를 확인하세요.">
+<title>공지사항 | 부산·양산·김해·울산·경남 청소 사진견적·무료 방문견적 안내 | 청소전문가의모임 -결-</title>
+<meta name="description" content="청소전문가의모임 -결- 운영 공지. 홈페이지 개편 및 이용 안내, 사진견적·무료 방문견적 안내. 부산·양산·김해·울산·경남 사무실·상가·주방·바닥 왁스코팅 청소 상담.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1B3B2B">
 <link rel="icon" type="image/png" href="../images/brand/favicon.png">
@@ -12,11 +12,6 @@
 </head>
 <body>
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
-
-<div class="preview-bar" role="note">
-  <span class="preview-bar-tag">PREVIEW</span>
-  <span>공식 홈페이지 오픈 전 검토용 멀티페이지 프로토타입입니다. 게시판·공지·사진첩 등록은 이 브라우저에만 임시저장되며 서버로 전송되지 않습니다.</span>
-</div>
 
 <header class="site-header">
   <div class="container header-inner">
@@ -36,7 +31,7 @@
       <a href="../services/">서비스·작업범위</a>
       <a href="../gallery/">현장 사진첩</a>
       <a href="../notice/" aria-current="page">공지사항</a>
-      <a href="../board/">고객 게시판</a>
+      <a href="../board/">상담 Q&amp;A</a>
       <a class="header-call" href="tel:01098806415">전화 상담 010-9880-6415</a>
     </nav>
   </div>
@@ -50,10 +45,7 @@
       <div class="page-hero-row">
         <div>
           <h1 class="page-title">공지사항</h1>
-          <p class="page-lead">청소전문가의모임 -결-의 운영 공지와 서비스·견적 안내를 올리는 공간입니다. 제목을 누르면 본문을 볼 수 있습니다.</p>
-        </div>
-        <div class="page-hero-actions">
-          <button class="btn btn-mint" type="button" id="notice-write-open" aria-expanded="false" aria-controls="notice-write">+ 공지글 작성하기</button>
+          <p class="page-lead">청소전문가의모임 -결-의 운영 공지와 서비스·견적 안내입니다. 제목을 누르면 본문을 볼 수 있습니다.</p>
         </div>
       </div>
     </div>
@@ -61,43 +53,8 @@
 
   <section class="section">
     <div class="container">
-      <div class="local-banner" role="note">
-        <span class="lb-tag">PREVIEW</span>
-        <p>아래에서 작성한 공지는 이 브라우저에만 <b>미리보기 임시저장</b>되며 서버로 전송되지 않습니다. — 백엔드 연결 시 영구 반영</p>
-        <button class="lb-clear" type="button" id="notice-clear" hidden>미리보기 임시저장 공지 전체 삭제</button>
-      </div>
-
-      <!-- 공지글 작성 패널 (프로토타입 동작) -->
-      <section class="write-panel" id="notice-write" aria-labelledby="notice-write-title" hidden>
-        <div class="write-panel-head">
-          <h2 id="notice-write-title">공지글 작성 (미리보기)</h2>
-          <p>제목과 내용을 입력해 등록하면 공지 목록 맨 위에 새 공지가 바로 추가됩니다.</p>
-        </div>
-        <form id="notice-form" novalidate>
-          <div class="form-grid">
-            <div class="field">
-              <label for="nw-title">제목 <span class="req">*</span></label>
-              <input type="text" id="nw-title" name="title" maxlength="80" placeholder="예: 연말·연초 상담·방문견적 일정 안내" autocomplete="off">
-            </div>
-            <div class="field">
-              <label for="nw-body">내용 <span class="req">*</span></label>
-              <textarea id="nw-body" name="body" rows="9" maxlength="3000" placeholder="공지 내용을 입력해 주세요."></textarea>
-            </div>
-            <div class="field">
-              <label class="field-check" for="nw-fixed"><input type="checkbox" id="nw-fixed" name="fixed"> 목록 맨 위에 고정 공지로 올리기</label>
-            </div>
-          </div>
-          <p class="form-note"><b>미리보기 임시저장 안내</b> — 작성한 공지는 이 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다. 백엔드(F4) 연결 시 영구 반영됩니다.</p>
-          <p class="form-error" id="nw-error" role="alert" hidden></p>
-          <div class="form-actions">
-            <button class="btn btn-mint" type="submit">공지글 등록하기 (미리보기)</button>
-            <button class="btn btn-outline" type="button" id="notice-write-close">닫기</button>
-          </div>
-        </form>
-      </section>
-
-      <ul class="notice-list" id="notice-list" aria-live="polite"></ul>
-      <p class="cases-note">공지사항에 없는 내용은 <a class="inline-link" href="../board/">고객 게시판</a> 또는 카카오톡 사진견적 · 전화(010-9880-6415)로 문의해 주세요.</p>
+      <ul class="notice-list" id="notice-list"></ul>
+      <p class="cases-note">공지사항에 없는 내용은 <a class="inline-link" href="../board/">상담 Q&amp;A</a> 또는 카카오톡 사진견적 · 전화(010-9880-6415)로 문의해 주세요.</p>
     </div>
   </section>
 
@@ -126,12 +83,11 @@
       <li><a href="../services/">서비스·작업범위</a></li>
       <li><a href="../gallery/">현장 사진첩</a></li>
       <li><a href="../notice/" aria-current="page">공지사항</a></li>
-      <li><a href="../board/">고객 게시판</a></li>
+      <li><a href="../board/">상담 Q&amp;A</a></li>
     </nav>
     <p class="footer-note">
-      본 페이지는 홈페이지 프로토타입(미리보기)입니다. 게시된 사진은 실제 작업 현장 사진이며,
-      현장 상태에 따라 작업 범위와 비용은 상담 후 확정됩니다. 게시판·공지·사진첩의 등록 기능은
-      미리보기용 임시저장(localStorage)으로 동작하며 서버로 전송되지 않습니다.
+      게시된 사진은 실제 작업 현장 사진이며, 현장 상태에 따라 작업 범위와 비용은 상담 후 확정됩니다.
+      상담은 카카오톡 사진견적 또는 전화로 받고 있습니다.
     </p>
     <p class="footer-copy">© 2026 청소전문가의모임 -결-. All rights reserved.</p>
   </div>
@@ -164,8 +120,6 @@
   </div>
   <div class="sheet-body" id="notice-detail-body"></div>
 </dialog>
-
-<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="../js/main.js"></script>
 </body>

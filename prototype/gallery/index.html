@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>현장 사진첩 · 작업사례 | 청소전문가의모임 -결-</title>
-<meta name="description" content="청소전문가의모임 -결- 실제 작업 현장의 비포·애프터 비교와 완료 사진을 업종·서비스별로 확인하세요.">
+<title>현장 사진첩 | 부산·양산·창원 사무실·상가 바닥 왁스코팅·주방 후드 청소 사례 | 청소전문가의모임 -결-</title>
+<meta name="description" content="부산 해운대 사무실, 창원 웅남동 상가 바닥 왁스코팅, 양산 물금읍 음식점 주방·후드 청소 등 실제 작업 현장 사진. 부산·양산·김해·울산·경남 상업·사무공간 청소 사례를 확인하세요.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1B3B2B">
 <link rel="icon" type="image/png" href="../images/brand/favicon.png">
@@ -12,11 +12,6 @@
 </head>
 <body>
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
-
-<div class="preview-bar" role="note">
-  <span class="preview-bar-tag">PREVIEW</span>
-  <span>공식 홈페이지 오픈 전 검토용 멀티페이지 프로토타입입니다. 게시판·공지·사진첩 등록은 이 브라우저에만 임시저장되며 서버로 전송되지 않습니다.</span>
-</div>
 
 <header class="site-header">
   <div class="container header-inner">
@@ -36,7 +31,7 @@
       <a href="../services/">서비스·작업범위</a>
       <a href="../gallery/" aria-current="page">현장 사진첩</a>
       <a href="../notice/">공지사항</a>
-      <a href="../board/">고객 게시판</a>
+      <a href="../board/">상담 Q&amp;A</a>
       <a class="header-call" href="tel:01098806415">전화 상담 010-9880-6415</a>
     </nav>
   </div>
@@ -49,11 +44,8 @@
       <nav class="breadcrumb" aria-label="현재 위치"><a href="../">홈</a><span aria-hidden="true">›</span><span>현장 사진첩</span></nav>
       <div class="page-hero-row">
         <div>
-          <h1 class="page-title">현장 사진첩 · 작업사례</h1>
-          <p class="page-lead">실제 작업 현장의 <b>비포·애프터 비교</b>와 완료 사진을 업종·서비스별로 모았습니다. 사진을 누르면 같은 구역의 작업 전·후를 슬라이더로 비교하고 작업내용을 확인할 수 있습니다.</p>
-        </div>
-        <div class="page-hero-actions">
-          <button class="btn btn-mint" type="button" id="gallery-write-open" aria-expanded="false" aria-controls="gallery-write">+ 작업사진 등록하기</button>
+          <h1 class="page-title">현장 사진첩</h1>
+          <p class="page-lead">실제 작업 현장의 사진을 모았습니다. 사진을 누르면 <b>작업 전·후 비교</b>와 현장별 사진, 작업내용을 확인할 수 있습니다.</p>
         </div>
       </div>
     </div>
@@ -61,66 +53,9 @@
 
   <section class="section">
     <div class="container">
-      <div class="local-banner" role="note">
-        <span class="lb-tag">PREVIEW</span>
-        <p>아래에서 등록한 작업사진은 이 브라우저에만 <b>미리보기 임시저장</b>되며 서버로 전송되지 않습니다. — 백엔드(F4) 연결 시 영구 반영</p>
-        <button class="lb-clear" type="button" id="gallery-clear" hidden>미리보기 임시저장 항목 전체 삭제</button>
-      </div>
-
-      <!-- 작업사진 등록 패널 (프로토타입 동작) -->
-      <section class="write-panel" id="gallery-write" aria-labelledby="gallery-write-title" hidden>
-        <div class="write-panel-head">
-          <h2 id="gallery-write-title">작업사진 등록 (미리보기)</h2>
-          <p>현장명·지역·업종·작업내용과 비포/애프터 사진을 선택해 등록하면 사진첩 목록에 새 카드가 바로 추가됩니다.</p>
-        </div>
-        <form id="gallery-form" novalidate>
-          <div class="form-grid is-two">
-            <div class="field">
-              <label for="gw-title">현장명 <span class="req">*</span></label>
-              <input type="text" id="gw-title" name="title" maxlength="60" placeholder="예: 부산 녹산동 · 공단 구내식당" autocomplete="off">
-            </div>
-            <div class="field">
-              <label for="gw-region">지역</label>
-              <input type="text" id="gw-region" name="region" maxlength="40" placeholder="예: 부산 녹산동" autocomplete="off">
-            </div>
-            <div class="field">
-              <label for="gw-cat">업종·서비스 분류 <span class="req">*</span></label>
-              <select id="gw-cat" name="category">
-                <option value="commercial">상업·사무</option>
-                <option value="construction">준공·인테리어</option>
-                <option value="hood">주방·후드</option>
-                <option value="floor">바닥 왁스</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="gw-before">비포 사진 (작업 전)</label>
-              <input type="file" id="gw-before" name="before" accept="image/*" multiple>
-              <p class="field-hint">여러 장 선택 시 첫 장을 비교 슬라이더에 사용합니다.</p>
-              <ul class="thumb-preview" id="gw-before-preview" aria-hidden="true"></ul>
-            </div>
-            <div class="field is-full">
-              <label for="gw-desc">작업내용</label>
-              <textarea id="gw-desc" name="desc" maxlength="300" placeholder="예: 바닥 기계세척 후 왁스코팅"></textarea>
-            </div>
-            <div class="field is-full">
-              <label for="gw-after">애프터 사진 (작업 후) <span class="req">*</span></label>
-              <input type="file" id="gw-after" name="after" accept="image/*" multiple>
-              <p class="field-hint">비포·애프터 둘 다 있으면 비교 슬라이더, 한쪽만 있으면 단일 사진으로 표시됩니다. (애프터 최대 4장 저장)</p>
-              <ul class="thumb-preview" id="gw-after-preview" aria-hidden="true"></ul>
-            </div>
-          </div>
-          <p class="form-note"><b>미리보기 임시저장 안내</b> — 비포 또는 애프터 사진 중 1장 이상이 필요합니다. 등록한 사진과 내용은 이 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다. 백엔드(F4) 연결 시 영구 반영됩니다. 사진은 최대 1100px 크기로 줄여 저장합니다.</p>
-          <p class="form-error" id="gw-error" role="alert" hidden></p>
-          <div class="form-actions">
-            <button class="btn btn-mint" type="submit">사진첩에 등록하기 (미리보기)</button>
-            <button class="btn btn-outline" type="button" id="gallery-write-close">닫기</button>
-          </div>
-        </form>
-      </section>
-
       <div class="filter-tabs" id="gallery-filters" role="group" aria-label="업종·서비스별 필터"></div>
-      <ul class="gallery-grid" id="gallery-grid" aria-live="polite"></ul>
-      <p class="cases-note">모든 사진은 실제 작업 현장에서 촬영했습니다. 고객 정보가 드러나는 사진은 게재하지 않았습니다. · 미리보기 임시저장 항목은 이 브라우저에만 보입니다.</p>
+      <ul class="gallery-grid" id="gallery-grid"></ul>
+      <p class="cases-note">모든 사진은 실제 작업 현장에서 촬영한 사진이며, 고객 정보가 드러나는 사진은 게재하지 않았습니다. 비포·애프터 비교는 같은 구역의 작업 전·후가 확인된 현장에만 적용했습니다.</p>
     </div>
   </section>
 
@@ -149,12 +84,11 @@
       <li><a href="../services/">서비스·작업범위</a></li>
       <li><a href="../gallery/" aria-current="page">현장 사진첩</a></li>
       <li><a href="../notice/">공지사항</a></li>
-      <li><a href="../board/">고객 게시판</a></li>
+      <li><a href="../board/">상담 Q&amp;A</a></li>
     </nav>
     <p class="footer-note">
-      본 페이지는 홈페이지 프로토타입(미리보기)입니다. 게시된 사진은 실제 작업 현장 사진이며,
-      현장 상태에 따라 작업 범위와 비용은 상담 후 확정됩니다. 게시판·공지·사진첩의 등록 기능은
-      미리보기용 임시저장(localStorage)으로 동작하며 서버로 전송되지 않습니다.
+      게시된 사진은 실제 작업 현장 사진이며, 현장 상태에 따라 작업 범위와 비용은 상담 후 확정됩니다.
+      상담은 카카오톡 사진견적 또는 전화로 받고 있습니다.
     </p>
     <p class="footer-copy">© 2026 청소전문가의모임 -결-. All rights reserved.</p>
   </div>
@@ -187,8 +121,6 @@
   </div>
   <div class="sheet-body" id="gallery-detail-body"></div>
 </dialog>
-
-<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="../js/main.js"></script>
 </body>
