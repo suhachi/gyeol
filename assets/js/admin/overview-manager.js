@@ -32,6 +32,8 @@ export function initOverviewManager({ adminUser } = {}) {
     faqsPublished: document.getElementById("overviewFaqsPublished"),
     pricingTotal: document.getElementById("overviewPricingTotal"),
     pricingPublished: document.getElementById("overviewPricingPublished"),
+    inquiriesNew: document.getElementById("overviewInquiriesNew"),
+    inquiriesTotal: document.getElementById("overviewInquiriesTotal"),
     auditCount: document.getElementById("overviewAuditCount"),
     auditLatest: document.getElementById("overviewAuditLatest"),
     recentLogs: document.getElementById("overviewRecentLogs"),
@@ -72,6 +74,7 @@ export function initOverviewManager({ adminUser } = {}) {
     const cases = (stats && stats.cases) || { total: 0, approved: 0 };
     const faqs = (stats && stats.faqs) || { total: 0, published: 0 };
     const pricing = (stats && stats.pricingCards) || { total: 0, published: 0 };
+    const inquiries = (stats && stats.inquiries) || { total: 0, new: 0 };
     const recentLogs = Array.isArray(stats && stats.recentLogs) ? stats.recentLogs : [];
 
     setText(els.casesTotal, cases.total);
@@ -80,6 +83,8 @@ export function initOverviewManager({ adminUser } = {}) {
     setText(els.faqsPublished, faqs.published);
     setText(els.pricingTotal, pricing.total);
     setText(els.pricingPublished, pricing.published);
+    setText(els.inquiriesNew, inquiries.new !== undefined ? inquiries.new : 0);
+    setText(els.inquiriesTotal, inquiries.total !== undefined ? inquiries.total : 0);
     setText(els.auditCount, stats && stats.auditTotal !== undefined ? stats.auditTotal : recentLogs.length);
 
     if (recentLogs.length > 0) {

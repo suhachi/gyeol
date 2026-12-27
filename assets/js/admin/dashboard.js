@@ -5,6 +5,7 @@ import { initPricingManager } from './pricing-manager.js';
 import { initSettingsManager } from './settings-manager.js';
 import { initAuditManager } from './audit-manager.js';
 import { initOverviewManager } from './overview-manager.js';
+import { initInquiriesManager } from './inquiries-manager.js';
 
 const ROLE_META = {
     owner: {
@@ -15,12 +16,12 @@ const ROLE_META = {
     editor: {
         label: 'Editor (작성자)',
         badgeClass: 'status-info',
-        desc: '작업사례 등록·수정 및 미디어·FAQ 관리 권한이 부여되어 있습니다.'
+        desc: '작업사례 등록·수정 및 미디어·FAQ·문의 관리 권한이 부여되어 있습니다.'
     },
     viewer: {
         label: 'Viewer (조회자)',
         badgeClass: 'status-next',
-        desc: '대시보드와 작업사례 조회 권한이 부여되어 있습니다.'
+        desc: '대시보드·작업사례·문의·감사 로그 조회 권한이 부여되어 있습니다.'
     }
 };
 
@@ -42,6 +43,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let settingsManager = null;
     let auditManager = null;
     let overviewManager = null;
+    let inquiriesManager = null;
 
     try {
         // 1. Check admin authentication and role permissions
@@ -126,6 +128,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             auditManager.refresh();
         }
 
+        // Phase F8: 온라인 문의 관리 — viewer 이상 조회, editor 이상 상태·메모, owner 삭제
+        function openInquiriesView() {
+            if (!currentAdmin) return;
+            if (!inquiriesManager) {
+                inquiriesManager = initInquiriesManager({ adminUser: currentAdmin });
+            }
+            inquiriesManager.refresh();
+        }
+
         // Phase F7: 대시보드 운영 현황 (실제 Firestore 카운트)
         function openOverview() {
             if (!currentAdmin) return;
@@ -160,6 +171,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 openSettingsView();
             } else if (targetViewId === 'view-audit') {
                 openAuditView();
+            } else if (targetViewId === 'view-inquiries') {
+                openInquiriesView();
             } else if (targetViewId === 'view-dashboard') {
                 openOverview();
             }

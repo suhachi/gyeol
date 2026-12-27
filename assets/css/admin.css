@@ -1987,3 +1987,116 @@ body.admin-dashboard-body {
         white-space: normal;
     }
 }
+
+/* --------------------------------------------------------------------------
+   Phase F8: 온라인 문의 관리 (#view-inquiries)
+   -------------------------------------------------------------------------- */
+.admin-inquiry-filters {
+    flex-wrap: wrap;
+}
+
+.admin-inquiry-search {
+    width: 240px;
+    min-width: 180px;
+}
+
+.admin-inquiry-memo-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background-color: #e0f2fe;
+    color: #0369a1;
+    font-size: 11px;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+.admin-inquiry-dialog {
+    max-width: 680px;
+}
+
+.admin-inquiry-dialog .admin-modal-body {
+    text-align: left;
+}
+
+.admin-inquiry-detail {
+    margin: 0 0 16px 0;
+    padding: 0;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.admin-inquiry-detail-row {
+    display: flex;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--admin-border);
+    font-size: 14px;
+}
+
+.admin-inquiry-detail-row:last-child {
+    border-bottom: none;
+}
+
+.admin-inquiry-detail-row dt {
+    flex: 0 0 120px;
+    font-weight: 600;
+    color: var(--admin-text-muted);
+}
+
+.admin-inquiry-detail-row dd {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    color: var(--admin-text-main);
+    word-break: break-word;
+}
+
+.admin-inquiry-detail-message dd {
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+
+.admin-inquiry-phone {
+    color: var(--admin-primary);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.admin-inquiry-edit {
+    margin-top: 8px;
+    padding: 16px;
+    background-color: #f8fafc;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+}
+
+.admin-inquiry-section-title {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--admin-text-main);
+}
+
+.admin-inquiry-edit .admin-meta-info {
+    margin-top: 12px;
+    padding: 10px 12px;
+}
+
+.admin-inquiry-edit .admin-textarea[readonly] {
+    background-color: #f1f5f9;
+    color: #475569;
+}
+
+.admin-inquiry-dialog .admin-modal-footer .btn-action-delete {
+    margin-right: auto;
+}
+
+@media (max-width: 600px) {
+    .admin-inquiry-search { width: 100%; }
+    .admin-inquiry-detail-row { flex-direction: column; gap: 2px; }
+    .admin-inquiry-detail-row dt { flex: 0 0 auto; }
+    .admin-inquiry-dialog .admin-modal-footer .btn-action-delete { margin-right: 0; }
+}

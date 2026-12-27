@@ -123,7 +123,7 @@ service cloud.firestore {
         && request.resource.data.actorUid == request.auth.uid
         && request.resource.data.actorEmail is string
         && request.resource.data.actorRole in ["owner", "editor", "viewer"]
-        && request.resource.data.targetType in ["case", "faq", "pricingCard", "siteSettings", "seed"]
+        && request.resource.data.targetType in ["case", "faq", "pricingCard", "siteSettings", "seed", "inquiry"]
         && request.resource.data.targetId is string
         && request.resource.data.targetLabel is string
         && request.resource.data.action in ["create", "update", "delete", "hide", "reorder", "seed"]
@@ -131,6 +131,61 @@ service cloud.firestore {
         && request.resource.data.summary.size() > 0
         && request.resource.data.summary.size() <= 500
         && request.resource.data.createdAt is timestamp;
+    }
+
+    // Phase F8: 공개 온라인 문의(inquiries/{inquiryId}) 생성 페이로드 검증
+    // - 비로그인 고객이 /contact/ 폼으로 접수하는 문서이므로 필드를 8개로 제한하고
+    //   길이·상태·동의·서버 시각을 엄격히 검증한다 (관리자 전용 필드 포함 금지).
+    function validPublicInquiryPayload() {
+      return request.resource.data.keys().hasAll([
+          "name", "phone", "region", "serviceType", "message",
+          "status", "privacyAgreed", "createdAt"
+        ])
+        && request.resource.data.keys().hasOnly([
+          "name", "phone", "region", "serviceType", "message",
+          "status", "privacyAgreed", "createdAt"
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 8
+        && request.resource.data.phone.size() <= 30
+        && request.resource.data.region is string
+        && request.resource.data.region.size() >= 1
+        && request.resource.data.region.size() <= 60
+        && request.resource.data.serviceType is string
+        && request.resource.data.serviceType.size() >= 1
+        && request.resource.data.serviceType.size() <= 40
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 5
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.status == "new"
+        && request.resource.data.privacyAgreed == true
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // Phase F8: 관리자 문의 수정 페이로드 검증
+    // - 고객이 접수한 원문 필드(name·phone·region·serviceType·message·privacyAgreed·createdAt)는 불변
+    // - 상태는 new | contacted | quoted | closed, 메모는 2000자 이하, 수정 시각/수정자는 서버·본인 강제
+    function validInquiryUpdatePayload() {
+      return request.resource.data.keys().hasOnly([
+          "name", "phone", "region", "serviceType", "message",
+          "status", "privacyAgreed", "createdAt",
+          "adminMemo", "updatedAt", "updatedBy"
+        ])
+        && request.resource.data.name == resource.data.name
+        && request.resource.data.phone == resource.data.phone
+        && request.resource.data.region == resource.data.region
+        && request.resource.data.serviceType == resource.data.serviceType
+        && request.resource.data.message == resource.data.message
+        && request.resource.data.privacyAgreed == resource.data.privacyAgreed
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.status in ["new", "contacted", "quoted", "closed"]
+        && request.resource.data.adminMemo is string
+        && request.resource.data.adminMemo.size() <= 2000
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
     }
 
     match /adminUsers/{uid} {
@@ -190,6 +245,15 @@ service cloud.firestore {
       allow get, list: if isViewer();
       allow create: if isEditor() && validAuditLogPayload();
       allow update, delete: if false;
+    }
+
+    // Phase F8: 온라인 문의 — 고객 연락처가 포함되므로 읽기는 viewer 이상만 허용(비로그인 차단).
+    // 생성은 공개 접수(엄격 검증), 수정은 editor 이상(상태·관리자 메모만), 삭제는 owner 전용.
+    match /inquiries/{inquiryId} {
+      allow get, list: if isViewer();
+      allow create: if validPublicInquiryPayload();
+      allow update: if isEditor() && validInquiryUpdatePayload();
+      allow delete: if isOwner();
     }
 
     match /{document=**} {

@@ -32,7 +32,7 @@
                     <span class="admin-nav-icon">🖼️</span>
                     <span class="admin-nav-label">미디어 관리</span>
                 </a>
-                <a href="#inquiries" class="admin-nav-item" data-target-view="view-inquiries" data-min-role="owner">
+                <a href="#inquiries" class="admin-nav-item" data-target-view="view-inquiries" data-min-role="viewer">
                     <span class="admin-nav-icon">✉️</span>
                     <span class="admin-nav-label">문의 관리</span>
                 </a>
@@ -116,6 +116,12 @@
                                 <strong class="admin-overview-value" id="overviewPricingTotal">-</strong>
                                 <span class="admin-overview-sub">공개(published) <strong id="overviewPricingPublished">-</strong>건</span>
                             </div>
+                            <div class="admin-overview-card admin-overview-card-inquiry">
+                                <span class="admin-overview-icon">✉️</span>
+                                <span class="admin-overview-label">미확인 문의 (신규)</span>
+                                <strong class="admin-overview-value" id="overviewInquiriesNew">-</strong>
+                                <span class="admin-overview-sub">전체 문의 <strong id="overviewInquiriesTotal">-</strong>건</span>
+                            </div>
                             <div class="admin-overview-card">
                                 <span class="admin-overview-icon">🧾</span>
                                 <span class="admin-overview-label">최근 활동 로그</span>
@@ -178,8 +184,8 @@
                                 <h3>현재 및 다음 개발 단계</h3>
                             </div>
                             <div class="dashboard-card-body">
-                                <span class="status-badge status-next">F7 구현 완료 / F8 예정</span>
-                                <p>F7 사이트 전역 설정·운영 감사 로그·초기 데이터 시딩·대시보드 현황 연동을 구현했습니다. 다음은 F8(온라인 문의 접수) 단계입니다.</p>
+                                <span class="status-badge status-next">F8 구현 완료 / F9 예정</span>
+                                <p>F8 온라인 문의 접수(/contact/ 폼)와 관리자 문의 관리(#view-inquiries)·미확인 문의 현황 카드를 구현했습니다. 다음은 F9(브랜드 이미지 에셋) 단계입니다.</p>
                             </div>
                         </div>
 
@@ -245,13 +251,138 @@
                     <div id="mediaGrid" class="admin-media-gallery"></div>
                 </section>
 
-                <!-- 3. Inquiries Placeholder View -->
+                <!-- 3. Inquiries Management View (Phase F8 · viewer 이상 조회, editor 이상 상태·메모, owner 삭제) -->
                 <section id="view-inquiries" class="admin-view-panel is-hidden">
-                    <div class="placeholder-card">
-                        <span class="placeholder-icon">✉️</span>
+                    <div class="admin-page-header">
                         <h2>문의 관리</h2>
-                        <p class="placeholder-desc">F8에서 구현 예정입니다.</p>
-                        <p class="placeholder-subtext">홈페이지 고객 견적 및 상담 접수 내역 조회, 상태 변경(접수/상담중/완료) 관리가 제공됩니다.</p>
+                        <p class="admin-page-desc">홈페이지 /contact/ 온라인 간편 견적 문의로 접수된 고객 문의입니다. 접수된 문의에는 고객 연락처가 포함되므로 관리자만 조회할 수 있으며, editor 이상이 상태(신규→연락완료→견적발송→종결)와 관리자 메모를 기록할 수 있습니다.</p>
+                    </div>
+
+                    <div id="inquiryAccessDenied" class="placeholder-card is-hidden">
+                        <span class="placeholder-icon">🔒</span>
+                        <h2>접근 권한이 없습니다.</h2>
+                        <p class="placeholder-desc">문의 관리는 관리자(viewer) 이상 권한이 필요합니다.</p>
+                    </div>
+
+                    <div id="inquiryManagerBody">
+                        <div class="admin-actions-bar">
+                            <div class="admin-filter-group admin-inquiry-filters">
+                                <label for="inquiryStatusFilter">상태:</label>
+                                <select id="inquiryStatusFilter" class="admin-select">
+                                    <option value="all">전체</option>
+                                    <option value="new">신규 (new)</option>
+                                    <option value="contacted">연락완료 (contacted)</option>
+                                    <option value="quoted">견적발송 (quoted)</option>
+                                    <option value="closed">종결 (closed)</option>
+                                </select>
+                                <label for="inquirySearch">검색:</label>
+                                <input type="search" id="inquirySearch" class="admin-input admin-inquiry-search" maxlength="60" placeholder="성함·연락처·지역·내용 검색">
+                            </div>
+                            <div class="admin-btn-group">
+                                <span id="inquiryStats" class="admin-audit-stats"></span>
+                                <button type="button" id="btnRefreshInquiries" class="btn-secondary">새로고침</button>
+                            </div>
+                        </div>
+
+                        <div id="inquiryAlert" class="admin-media-alert admin-crud-alert is-hidden" role="alert"></div>
+
+                        <div class="admin-table-container">
+                            <table class="admin-table admin-inquiry-table">
+                                <thead>
+                                    <tr>
+                                        <th>접수일</th>
+                                        <th>성함 / 상호 · 문의 내용</th>
+                                        <th>연락처</th>
+                                        <th>지역 / 평수</th>
+                                        <th>서비스 유형</th>
+                                        <th>상태</th>
+                                        <th>관리</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inquiriesTableBody">
+                                    <tr>
+                                        <td colspan="7" class="text-center py-4">데이터를 불러오는 중입니다...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="inquiriesEmptyState" class="placeholder-card is-hidden">
+                            <span class="placeholder-icon">📭</span>
+                            <h2 id="inquiriesEmptyTitle">접수된 문의가 없습니다.</h2>
+                            <p id="inquiriesEmptyDesc" class="placeholder-desc">홈페이지 /contact/ 에서 온라인 문의가 접수되면 이곳에 표시됩니다.</p>
+                        </div>
+                    </div>
+
+                    <!-- 문의 상세 모달 -->
+                    <div id="inquiryDetailModal" class="admin-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="inquiryDetailTitle">
+                        <div id="inquiryDetailBackdrop" class="admin-modal-backdrop"></div>
+                        <div class="admin-modal-dialog admin-inquiry-dialog">
+                            <div class="admin-modal-header">
+                                <h3 id="inquiryDetailTitle">문의 상세</h3>
+                                <button type="button" id="inquiryDetailClose" class="admin-modal-close" aria-label="닫기">×</button>
+                            </div>
+                            <div class="admin-modal-body">
+                                <dl class="admin-inquiry-detail">
+                                    <div class="admin-inquiry-detail-row">
+                                        <dt>접수 시각</dt>
+                                        <dd id="inquiryDetailCreatedAt">-</dd>
+                                    </div>
+                                    <div class="admin-inquiry-detail-row">
+                                        <dt>성함 / 상호</dt>
+                                        <dd id="inquiryDetailName">-</dd>
+                                    </div>
+                                    <div class="admin-inquiry-detail-row">
+                                        <dt>연락처</dt>
+                                        <dd><a id="inquiryDetailPhone" class="admin-inquiry-phone" href="#">-</a></dd>
+                                    </div>
+                                    <div class="admin-inquiry-detail-row">
+                                        <dt>지역 / 평수</dt>
+                                        <dd id="inquiryDetailRegion">-</dd>
+                                    </div>
+                                    <div class="admin-inquiry-detail-row">
+                                        <dt>서비스 유형</dt>
+                                        <dd id="inquiryDetailServiceType">-</dd>
+                                    </div>
+                                    <div class="admin-inquiry-detail-row admin-inquiry-detail-message">
+                                        <dt>문의 내용</dt>
+                                        <dd id="inquiryDetailMessage">-</dd>
+                                    </div>
+                                    <div class="admin-inquiry-detail-row">
+                                        <dt>개인정보 수집 동의</dt>
+                                        <dd id="inquiryDetailPrivacy">-</dd>
+                                    </div>
+                                </dl>
+
+                                <div class="admin-inquiry-edit">
+                                    <h4 class="admin-inquiry-section-title">처리 상태 및 관리자 메모</h4>
+                                    <div class="form-group">
+                                        <label for="inquiryDetailStatus">처리 상태</label>
+                                        <select id="inquiryDetailStatus" class="admin-select">
+                                            <option value="new">신규 (new)</option>
+                                            <option value="contacted">연락완료 (contacted)</option>
+                                            <option value="quoted">견적발송 (quoted)</option>
+                                            <option value="closed">종결 (closed)</option>
+                                        </select>
+                                        <p id="inquiryDetailReadonlyNote" class="form-help is-hidden">조회 전용 권한입니다. 상태 변경과 메모 저장은 editor 이상만 가능합니다.</p>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="inquiryDetailMemo">관리자 메모</label>
+                                        <textarea id="inquiryDetailMemo" class="admin-textarea" rows="4" maxlength="2000" placeholder="상담 결과, 안내한 견적 금액, 후속 일정 등을 메모하세요. (고객에게 노출되지 않습니다)"></textarea>
+                                    </div>
+                                    <div class="admin-meta-info">
+                                        <p><strong>최근 수정:</strong> <span id="inquiryDetailUpdatedAt">-</span> <span id="inquiryDetailUpdatedBy"></span></p>
+                                    </div>
+                                </div>
+
+                                <div id="inquiryDetailAlert" class="admin-media-alert admin-crud-alert is-hidden" role="alert"></div>
+                            </div>
+                            <div class="admin-modal-footer">
+                                <button type="button" id="btnDeleteInquiry" class="btn-action-delete is-hidden">문의 삭제</button>
+                                <button type="button" id="btnCloseInquiry" class="btn-secondary">닫기</button>
+                                <button type="button" id="btnSaveInquiry" class="btn-primary">저장</button>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
@@ -578,7 +709,7 @@
                 <section id="view-audit" class="admin-view-panel is-hidden">
                     <div class="admin-page-header">
                         <h2>감사 로그</h2>
-                        <p class="admin-page-desc">작업사례·FAQ·가격 카드·사이트 설정·초기 시딩의 주요 변경 기록입니다. 최신순으로 표시되며, 기록은 수정하거나 삭제할 수 없습니다.</p>
+                        <p class="admin-page-desc">작업사례·FAQ·가격 카드·사이트 설정·문의·초기 시딩의 주요 변경 기록입니다. 최신순으로 표시되며, 기록은 수정하거나 삭제할 수 없습니다.</p>
                     </div>
 
                     <div id="auditAccessDenied" class="placeholder-card is-hidden">
@@ -598,6 +729,7 @@
                                     <option value="pricingCard">가격 카드</option>
                                     <option value="siteSettings">사이트 설정</option>
                                     <option value="seed">초기 시딩</option>
+                                    <option value="inquiry">문의</option>
                                 </select>
                                 <label for="auditActionFilter">액션:</label>
                                 <select id="auditActionFilter" class="admin-select">

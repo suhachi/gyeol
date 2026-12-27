@@ -7,7 +7,7 @@
  *     · 수정/삭제 : 전면 거부 (기록 불변성)
  * - recordAuditLog 는 best-effort 유틸 — 어떤 실패도 던지지 않는다.
  *   (감사 로그 기록 실패가 본 저장 로직을 깨뜨리지 않도록 설계)
- * - targetType : case | faq | pricingCard | siteSettings | seed
+ * - targetType : case | faq | pricingCard | siteSettings | seed | inquiry
  * - action     : create | update | delete | hide | reorder | seed
  */
 
@@ -24,13 +24,14 @@ import {
 
 export const AUDIT_LOGS_COLLECTION = "auditLogs";
 
-export const AUDIT_TARGET_TYPES = ["case", "faq", "pricingCard", "siteSettings", "seed"];
+export const AUDIT_TARGET_TYPES = ["case", "faq", "pricingCard", "siteSettings", "seed", "inquiry"];
 export const AUDIT_TARGET_LABELS = {
   case: "작업사례",
   faq: "FAQ",
   pricingCard: "가격 카드",
   siteSettings: "사이트 설정",
-  seed: "초기 시딩"
+  seed: "초기 시딩",
+  inquiry: "문의"
 };
 
 export const AUDIT_ACTIONS = ["create", "update", "delete", "hide", "reorder", "seed"];
