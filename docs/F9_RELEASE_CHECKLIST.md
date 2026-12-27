@@ -32,10 +32,10 @@
    ```
    - `firestore` → `firestore.rules` + `firestore.indexes.json` (복합 인덱스 **5개**: cases 2·faqs 1·pricingCards 1·inquiries 1)
    - `storage` → `storage.rules`. **최초 배포 시** Storage 서비스 에이전트에 Firestore 읽기 권한(IAM) 부여 프롬프트가 뜨면 **허용**해야 교차 서비스 규칙(`firestore.get/exists`)이 동작합니다.
-   - `hosting` → 정적 공개 22페이지 + `admin/` + `404.html`, `/kakao`·`/call` 301 리다이렉트. `docs/**`·`*.rules`·`firestore.indexes.json`·`README.md`·`netlify.toml`·`firebase.json`·`.firebaserc`·민감 폴더(`private/`, `customer-data/`, `original-photos/`, `raw-photos/`)는 `hosting.ignore`로 **배포 제외**됩니다.
+   - `hosting` → 정적 공개 22페이지 + `admin/` + `404.html` + `call.html`(전화 연결 페이지), `/kakao` 301 리다이렉트. `docs/**`·`*.rules`·`firestore.indexes.json`·`README.md`·`netlify.toml`·`firebase.json`·`.firebaserc`·민감 폴더(`private/`, `customer-data/`, `original-photos/`, `raw-photos/`)는 `hosting.ignore`로 **배포 제외**됩니다.
 4. **배포 직후 확인**
    - `https://gyeol-c8bd8.web.app/` → 200, 정상 화면
-   - `https://gyeol-c8bd8.web.app/kakao` → 301 `https://open.kakao.com/o/sKZT1Wpi` / `/call` → 301 `tel:01098806415`
+   - `https://gyeol-c8bd8.web.app/kakao` → 301 `https://open.kakao.com/o/sKZT1Wpi` / `/call` → 200 `call.html` (즉시 `tel:01098806415` 연결 · Firebase Hosting이 `tel:` 같은 비‐HTTP 스킴 목적지 리다이렉트를 적용하지 않아 `redirects` 대신 정적 페이지로 대체. `hosting.ignore`에 `**/.*/**`·`.git/**`·`.firebase/**`도 포함해 `.git` 등 숨김 폴더가 배포되지 않도록 함)
    - `https://gyeol-c8bd8.web.app/admin/login/` → 200 + `<meta name="robots" content="noindex, nofollow">`
    - `https://gyeol-c8bd8.web.app/docs/F9_RELEASE_CHECKLIST.md` → **404** (문서 비노출 확인)
 
@@ -110,7 +110,7 @@
 4. **Google Search Console · 네이버 서치어드바이저** 소유 확인용 메타 태그 삽입 + `sitemap.xml` 제출
 5. `404.html`·`admin/**`은 noindex라 canonical/OG 대상에서 제외(유지)
 
-> `firebase.json`·`netlify.toml`의 `/kakao`·`/call` 301 리다이렉트는 도메인에 의존하지 않아 그대로 동작합니다.
+> `firebase.json`의 `/kakao` 301 리다이렉트와 `call.html`(`/call`)은 도메인에 의존하지 않아 그대로 동작합니다. (`netlify.toml`의 `/call` 301은 Netlify 전용입니다.)
 
 ---
 
@@ -131,7 +131,8 @@
 | 확인 항목 | 방법 | 기대 결과 |
 | :--- | :--- | :--- |
 | 공개 정적 페이지 | `/`, `/pricing/`, `/process/`, `/faq/`, `/cases/`, `/contact/`, 서비스 10·지역 5 | 200, 콘솔 오류 0, 사업자등록번호 `553-17-00098` 표시 |
-| 리다이렉트 | `/kakao`, `/call` | 301 → 오픈채팅 / 전화 |
+| 리다이렉트 | `/kakao` | 301 → 오픈채팅 |
+| 전화 단축링크 | `/call` | 200 `call.html` → 즉시 `tel:01098806415` 연결 |
 | 관리자 로그인 | `/admin/login/` owner | `/admin/` 이동, 운영 현황 카드 로드 |
 | 시딩 | `#settings` → 「초기 데이터 시딩 실행」 | 15건 생성 / 재실행 시 0건 생성·15건 skip |
 | 문의 접수 | `/contact/` 폼 1건 제출 | 성공 패널 → `/admin/#inquiries`에 표시 → 상태 변경·메모·감사 로그 |
@@ -154,7 +155,7 @@
 - 관리자 HTML **5개 전부** `noindex, nofollow` · RBAC 메뉴(`data-min-role`)가 대시보드·Firestore 규칙과 일치 · admin JS의 DOM ID 전수 일치
 - `firestore.rules`: 비로그인 `inquiries` 읽기 차단(`isViewer()`), 공개 create 8필드·길이·`status new`·`privacyAgreed`·`createdAt == request.time`, update 원문 7필드 불변·상태 4종·editor, delete owner, `publicApproved` owner 전용(editor 생성 시 false 고정·수정 시 불변), `pricingCards`·`siteSettings` 쓰기 owner 전용, `auditLogs` 불변(update/delete false), default deny
 - `storage.rules`: editor 이상 업로드/삭제, viewer 이상 다운로드·list(비로그인 차단), `image/jpeg|png|webp`, 10MB 이하, category 4종, default deny
-- `firestore.indexes.json` 복합 인덱스 5개 = 코드의 쿼리와 일치 · `firebase.json` JSON 정상 · `hosting.ignore`에 `docs/**`·`firestore.rules`·`storage.rules`·`firestore.indexes.json`·`README.md`·`netlify.toml`·`firebase.json`·`.firebaserc`·민감 폴더 포함 · `/kakao`·`/call` 301 · `firestore`/`storage` 설정 정상
+- `firestore.indexes.json` 복합 인덱스 5개 = 코드의 쿼리와 일치 · `firebase.json` JSON 정상 · `hosting.ignore`에 `docs/**`·`firestore.rules`·`storage.rules`·`firestore.indexes.json`·`README.md`·`netlify.toml`·`firebase.json`·`.firebaserc`·민감 폴더 포함 · `/kakao` 301 · `/call` 전화 연결 페이지 · `firestore`/`storage` 설정 정상
 
 **누적 회귀 테스트 F4 ~ F9 (전부 통과, fail 0)**
 

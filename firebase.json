@@ -28,11 +28,6 @@
         "source": "/kakao",
         "destination": "https://open.kakao.com/o/sKZT1Wpi",
         "type": 301
-      },
-      {
-        "source": "/call",
-        "destination": "tel:01098806415",
-        "type": 301
       }
     ]
   },
