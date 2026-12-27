@@ -19,33 +19,37 @@
             </div>
 
             <nav class="admin-nav">
-                <a href="/admin/" class="admin-nav-item">
+                <a href="/admin/" class="admin-nav-item" data-min-role="viewer">
                     <span class="admin-nav-icon">📊</span>
                     <span class="admin-nav-label">대시보드</span>
                 </a>
-                <a href="/admin/cases/" class="admin-nav-item active">
+                <a href="/admin/cases/" class="admin-nav-item active" data-min-role="viewer">
                     <span class="admin-nav-icon">📁</span>
                     <span class="admin-nav-label">작업사례 관리</span>
                 </a>
-                <a href="/admin/#media" class="admin-nav-item">
+                <a href="/admin/#media" class="admin-nav-item" data-min-role="editor">
                     <span class="admin-nav-icon">🖼️</span>
                     <span class="admin-nav-label">미디어 관리</span>
                 </a>
-                <a href="/admin/#inquiries" class="admin-nav-item">
+                <a href="/admin/#inquiries" class="admin-nav-item" data-min-role="owner">
                     <span class="admin-nav-icon">✉️</span>
                     <span class="admin-nav-label">문의 관리</span>
                 </a>
-                <a href="/admin/#faq" class="admin-nav-item">
+                <a href="/admin/#faq" class="admin-nav-item" data-min-role="editor">
                     <span class="admin-nav-icon">❓</span>
                     <span class="admin-nav-label">FAQ 관리</span>
                 </a>
-                <a href="/admin/#pricing" class="admin-nav-item">
+                <a href="/admin/#pricing" class="admin-nav-item" data-min-role="owner">
                     <span class="admin-nav-icon">💳</span>
                     <span class="admin-nav-label">가격 카드 관리</span>
                 </a>
-                <a href="/admin/#settings" class="admin-nav-item">
+                <a href="/admin/#settings" class="admin-nav-item" data-min-role="owner">
                     <span class="admin-nav-icon">⚙️</span>
                     <span class="admin-nav-label">사이트 설정</span>
+                </a>
+                <a href="/admin/#admin-users" class="admin-nav-item" data-min-role="owner">
+                    <span class="admin-nav-icon">👥</span>
+                    <span class="admin-nav-label">관리자 관리</span>
                 </a>
             </nav>
 

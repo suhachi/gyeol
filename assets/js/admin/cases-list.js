@@ -1,4 +1,4 @@
-import { requireAdmin, logoutAdmin } from './admin-guard.js';
+import { requireAdmin, logoutAdmin, applyNavRoleVisibility } from './admin-guard.js';
 import { listCases, hideCase } from './cases-service.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -25,6 +25,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (adminEmail) adminEmail.textContent = currentAdmin.email || '-';
         if (adminRole) adminRole.textContent = currentAdmin.role || '-';
         if (adminDisplayName) adminDisplayName.textContent = currentAdmin.displayName || currentAdmin.email || '-';
+
+        // 1-1. 역할별 사이드바 메뉴 가시성 (모든 관리자 페이지 공통 규칙)
+        applyNavRoleVisibility(currentAdmin);
 
         // 2. Restrict UI for viewer
         if (currentAdmin.role === 'viewer') {

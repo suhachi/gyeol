@@ -24,7 +24,7 @@
                     <span class="admin-nav-icon">📊</span>
                     <span class="admin-nav-label">대시보드</span>
                 </a>
-                <a href="/admin/cases/" class="admin-nav-item" data-min-role="editor">
+                <a href="/admin/cases/" class="admin-nav-item" data-min-role="viewer">
                     <span class="admin-nav-icon">📁</span>
                     <span class="admin-nav-label">작업사례 관리</span>
                 </a>
@@ -108,7 +108,7 @@
                             </div>
                             <div class="dashboard-card-body">
                                 <ul class="admin-spec-list">
-                                    <li><strong>계정:</strong> <span id="adminDetailEmail">jsbae59@gmail.com</span></li>
+                                    <li><strong>계정:</strong> <span id="adminDetailEmail">-</span></li>
                                     <li><strong>세션:</strong> <span class="status-badge status-info">활성 세션</span></li>
                                 </ul>
                             </div>
@@ -121,8 +121,8 @@
                                 <h3>현재 권한</h3>
                             </div>
                             <div class="dashboard-card-body">
-                                <span class="status-badge status-owner">Owner (최고관리자)</span>
-                                <p>전체 메뉴 조회 및 관리 권한이 부여되어 있습니다.</p>
+                                <span id="adminDetailRoleBadge" class="status-badge status-next">-</span>
+                                <p id="adminDetailRoleDesc">권한 정보를 확인하는 중입니다.</p>
                             </div>
                         </div>
 
@@ -164,17 +164,7 @@
                     </div>
                 </section>
 
-                <!-- 2. Cases Placeholder View -->
-                <section id="view-cases" class="admin-view-panel is-hidden">
-                    <div class="placeholder-card">
-                        <span class="placeholder-icon">📁</span>
-                        <h2>작업사례 관리</h2>
-                        <p class="placeholder-desc">F3에서 구현 예정입니다.</p>
-                        <p class="placeholder-subtext">청소 현장 Before/After 사례 목록 등록, 수정, 삭제 및 공개/비공개 전환 기능이 추가될 예정입니다.</p>
-                    </div>
-                </section>
-
-                <!-- 3. Media Placeholder View -->
+                <!-- 2. Media Placeholder View -->
                 <section id="view-media" class="admin-view-panel is-hidden">
                     <div class="placeholder-card">
                         <span class="placeholder-icon">🖼️</span>
@@ -184,7 +174,7 @@
                     </div>
                 </section>
 
-                <!-- 4. Inquiries Placeholder View -->
+                <!-- 3. Inquiries Placeholder View -->
                 <section id="view-inquiries" class="admin-view-panel is-hidden">
                     <div class="placeholder-card">
                         <span class="placeholder-icon">✉️</span>
@@ -194,7 +184,7 @@
                     </div>
                 </section>
 
-                <!-- 5. FAQ Placeholder View -->
+                <!-- 4. FAQ Placeholder View -->
                 <section id="view-faq" class="admin-view-panel is-hidden">
                     <div class="placeholder-card">
                         <span class="placeholder-icon">❓</span>
@@ -204,7 +194,7 @@
                     </div>
                 </section>
 
-                <!-- 6. Pricing Placeholder View -->
+                <!-- 5. Pricing Placeholder View -->
                 <section id="view-pricing" class="admin-view-panel is-hidden">
                     <div class="placeholder-card">
                         <span class="placeholder-icon">💳</span>
@@ -214,7 +204,7 @@
                     </div>
                 </section>
 
-                <!-- 7. Settings Placeholder View -->
+                <!-- 6. Settings Placeholder View -->
                 <section id="view-settings" class="admin-view-panel is-hidden">
                     <div class="placeholder-card">
                         <span class="placeholder-icon">⚙️</span>
@@ -224,7 +214,7 @@
                     </div>
                 </section>
 
-                <!-- 8. Admin Users Placeholder View -->
+                <!-- 7. Admin Users Placeholder View -->
                 <section id="view-admin-users" class="admin-view-panel is-hidden">
                     <div class="placeholder-card">
                         <span class="placeholder-icon">👥</span>

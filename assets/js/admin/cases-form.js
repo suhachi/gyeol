@@ -1,4 +1,4 @@
-import { requireAdmin, logoutAdmin } from './admin-guard.js';
+import { requireAdmin, logoutAdmin, applyNavRoleVisibility } from './admin-guard.js';
 import {
     createCase,
     updateCase,
@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let currentAdmin = null;
     let editCaseId = null;
     let existingCase = null;
+    let isFormReady = false;
 
     try {
         // 1. Authenticate & verify permission
@@ -33,6 +34,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (adminEmail) adminEmail.textContent = currentAdmin.email || '-';
         if (adminRole) adminRole.textContent = currentAdmin.role || '-';
         if (adminDisplayName) adminDisplayName.textContent = currentAdmin.displayName || currentAdmin.email || '-';
+
+        // 1-1. 역할별 사이드바 메뉴 가시성 (모든 관리자 페이지 공통 규칙)
+        applyNavRoleVisibility(currentAdmin);
 
         // Viewer cannot create or edit
         if (currentAdmin.role === 'viewer') {
@@ -48,24 +52,37 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         }
 
-        // 3. Determine if Edit mode
+        // 3. Determine Create vs Edit mode
+        // 수정 페이지는 pathname 또는 #caseNotFoundState 유무로 판별
+        // (id 파라미터 유무만으로 판별하면 /admin/cases/edit/ 무id 접근이 등록 모드로 흘러가는 문제가 생김)
         const urlParams = new URLSearchParams(window.location.search);
-        editCaseId = urlParams.get('id');
+        const isEditPage = /\/admin\/cases\/edit\/?$/i.test(window.location.pathname) || Boolean(caseNotFoundState);
 
-        if (editCaseId) {
-            // Edit Mode
-            existingCase = await getCaseById(editCaseId);
-            if (!existingCase) {
-                if (loadingOverlay) loadingOverlay.classList.add('is-hidden');
-                if (caseFormContainer) caseFormContainer.classList.add('is-hidden');
-                if (caseNotFoundState) caseNotFoundState.classList.remove('is-hidden');
-                if (adminShell) adminShell.classList.remove('is-hidden');
-                return;
+        if (isEditPage) {
+            editCaseId = urlParams.get('id');
+
+            if (!editCaseId) {
+                // T0-3: /admin/cases/edit/ 를 id 없이 진입하면 등록 모드로 흐르지 않고 안내 표시
+                showNotFoundState(
+                    '수정할 작업사례가 선택되지 않았습니다.',
+                    '수정할 작업사례 ID가 없습니다. 목록에서 수정할 작업사례를 선택해 주세요.'
+                );
+            } else {
+                // Edit Mode
+                existingCase = await getCaseById(editCaseId);
+                if (!existingCase) {
+                    showNotFoundState();
+                } else {
+                    populateForm(existingCase);
+                    isFormReady = true;
+                }
             }
-            populateForm(existingCase);
+        } else {
+            // Create Mode (/admin/cases/new/)
+            isFormReady = true;
         }
 
-        // 4. Reveal Form UI
+        // 4. Reveal UI
         if (loadingOverlay) loadingOverlay.classList.add('is-hidden');
         if (adminShell) adminShell.classList.remove('is-hidden');
 
@@ -82,7 +99,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // Form Submit Handler
-    if (caseForm) {
+    if (isFormReady && caseForm) {
         caseForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             hideAlert();
@@ -151,6 +168,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 };
 
                 if (editCaseId) {
+                    // T0-3: 기존 publishedAt 보존 — 이미 발행된 글을 수정할 때 발행일이 현재 시각으로 덮어쓰이지 않도록 전달
+                    // (cases-service.js updateCase: status가 published이고 publishedAt이 없을 때만 serverTimestamp() 설정)
+                    caseData.publishedAt = existingCase?.publishedAt || null;
+
                     // Update
                     await updateCase(editCaseId, caseData, currentAdmin);
                     alert('작업사례가 성공적으로 수정되었습니다.');
@@ -169,6 +190,19 @@ document.addEventListener('DOMContentLoaded', async () => {
                 btnSubmitCase.textContent = editCaseId ? '변경사항 저장' : '작업사례 저장';
             }
         });
+    }
+
+    /**
+     * Hide form and show not-found / missing-id guidance box
+     */
+    function showNotFoundState(title, desc) {
+        if (caseFormContainer) caseFormContainer.classList.add('is-hidden');
+        if (caseNotFoundState) caseNotFoundState.classList.remove('is-hidden');
+
+        const titleEl = document.getElementById('caseNotFoundTitle');
+        const descEl = document.getElementById('caseNotFoundDesc');
+        if (titleEl && title) titleEl.textContent = title;
+        if (descEl && desc) descEl.textContent = desc;
     }
 
     /**
