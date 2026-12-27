@@ -454,6 +454,24 @@ button { font-family: inherit; }
 }
 .scope-tab-no { font-size: 14px; }
 
+/* 작업범위 5분류 범례 (기본 포함 · 조건부 포함 · 별도 협의 · 제외 · 작업 보류) */
+.scope-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  background: #fff;
+  list-style: none;
+  color: var(--muted);
+  font-size: 12.3px;
+  line-height: 1.5;
+}
+.scope-legend li { flex: 0 1 auto; }
+.scope-legend b { margin-right: 4px; color: var(--green); font-weight: 800; }
+
 .scope-panel {
   padding: 20px;
 
@@ -584,6 +602,19 @@ button { font-family: inherit; }
 .scope-card.is-exclude h4 { color: var(--rose-text); }
 .scope-card.is-exclude h4::before { content: "✕"; background: #E9B5AE; color: #5C2222; }
 .scope-card.is-exclude li { color: #5A3D3D; }
+.scope-card h5.scope-sub {
+  display: inline-block;
+  margin: 14px 0 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .78);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+.scope-card h4 + h5.scope-sub { margin-top: 0; }
+.scope-card.is-conditional h5.scope-sub { color: var(--amber-text); }
+.scope-card.is-exclude h5.scope-sub { color: var(--rose-text); }
 
 .scope-foot {
   display: flex;
