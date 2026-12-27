@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
 
-Sitemap: https://gyeol-cleaning.com/sitemap.xml
+Sitemap: https://gyeol-c8bd8.web.app/sitemap.xml
