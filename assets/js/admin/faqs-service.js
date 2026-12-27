@@ -20,6 +20,7 @@ import {
   orderBy,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { recordAuditLog } from "./audit-service.js";
 
 export const FAQS_COLLECTION = "faqs";
 export const FAQ_STATUSES = ["draft", "published", "hidden"];
@@ -160,6 +161,16 @@ export async function createFaq(faqData, adminUser) {
     updatedBy: adminUser.uid
   };
   const docRef = await addDoc(collection(db, FAQS_COLLECTION), payload);
+
+  // Phase F7: 감사 로그 (best-effort — 실패해도 본 저장에 영향 없음)
+  await recordAuditLog({
+    targetType: "faq",
+    targetId: docRef.id,
+    targetLabel: payload.question,
+    action: "create",
+    summary: `FAQ '${payload.question}' 등록 (상태: ${payload.status})`
+  }, adminUser);
+
   return docRef.id;
 }
 
@@ -185,6 +196,16 @@ export async function updateFaq(faqId, faqData, adminUser) {
     updatedAt: serverTimestamp(),
     updatedBy: adminUser.uid
   });
+
+  // Phase F7: 감사 로그 (best-effort)
+  const updatedPayload = buildFaqPayload(faqData);
+  await recordAuditLog({
+    targetType: "faq",
+    targetId: faqId,
+    targetLabel: updatedPayload.question,
+    action: "update",
+    summary: `FAQ '${updatedPayload.question}' 수정 (상태: ${updatedPayload.status})`
+  }, adminUser);
 }
 
 /**
@@ -205,6 +226,16 @@ export async function setFaqStatus(faqId, status, adminUser) {
     updatedAt: serverTimestamp(),
     updatedBy: adminUser.uid
   });
+
+  // Phase F7: 감사 로그 (best-effort)
+  const statusLabel = FAQ_STATUS_LABELS[status] || status;
+  await recordAuditLog({
+    targetType: "faq",
+    targetId: faqId,
+    targetLabel: faqId,
+    action: status === "hidden" ? "hide" : "update",
+    summary: status === "hidden" ? `FAQ 숨김 처리 (${statusLabel})` : `FAQ 상태 변경 → ${statusLabel}`
+  }, adminUser);
 }
 
 /**
@@ -217,6 +248,15 @@ export async function deleteFaq(faqId, adminUser) {
     throw new Error("FAQ 삭제는 owner(최고관리자)만 할 수 있습니다.");
   }
   await deleteDoc(doc(db, FAQS_COLLECTION, faqId));
+
+  // Phase F7: 감사 로그 (best-effort)
+  await recordAuditLog({
+    targetType: "faq",
+    targetId: faqId,
+    targetLabel: faqId,
+    action: "delete",
+    summary: "FAQ 삭제"
+  }, adminUser);
 }
 
 /**
@@ -277,5 +317,17 @@ export async function applyFaqSortOrders(changes, adminUser) {
       updatedBy: adminUser.uid
     });
   }
+
+  // Phase F7: 감사 로그 — 순서 변경 묶음당 1건 (best-effort)
+  if (list.length > 0) {
+    await recordAuditLog({
+      targetType: "faq",
+      targetId: "faq-sort-order",
+      targetLabel: "FAQ 정렬 순서",
+      action: "reorder",
+      summary: `FAQ 정렬 순서 변경 (${list.length}건)`
+    }, adminUser);
+  }
+
   return list.length;
 }

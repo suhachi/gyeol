@@ -48,6 +48,10 @@
                     <span class="admin-nav-icon">⚙️</span>
                     <span class="admin-nav-label">사이트 설정</span>
                 </a>
+                <a href="#audit" class="admin-nav-item" data-target-view="view-audit" data-min-role="viewer">
+                    <span class="admin-nav-icon">🧾</span>
+                    <span class="admin-nav-label">감사 로그</span>
+                </a>
                 <a href="#admin-users" class="admin-nav-item" data-target-view="view-admin-users" data-min-role="owner">
                     <span class="admin-nav-icon">👥</span>
                     <span class="admin-nav-label">관리자 관리</span>
@@ -85,6 +89,47 @@
                     <div class="admin-page-header">
                         <h2>관리자 시스템 현황</h2>
                         <p class="admin-page-desc">청소전문가의모임 -결- 관리자 콘솔 기본 현황 및 보안 설정 상태입니다.</p>
+                    </div>
+
+                    <!-- Phase F7: 운영 현황 요약 (실제 Firestore 카운트) -->
+                    <div id="view-overview" class="admin-overview">
+                        <div class="admin-overview-head">
+                            <h3>운영 현황 요약</h3>
+                            <button type="button" id="btnRefreshOverview" class="btn-secondary btn-small">현황 새로고침</button>
+                        </div>
+                        <div class="admin-overview-grid">
+                            <div class="admin-overview-card">
+                                <span class="admin-overview-icon">📁</span>
+                                <span class="admin-overview-label">작업사례</span>
+                                <strong class="admin-overview-value" id="overviewCasesTotal">-</strong>
+                                <span class="admin-overview-sub">공개 승인(대외 노출) <strong id="overviewCasesApproved">-</strong>건</span>
+                            </div>
+                            <div class="admin-overview-card">
+                                <span class="admin-overview-icon">❓</span>
+                                <span class="admin-overview-label">FAQ</span>
+                                <strong class="admin-overview-value" id="overviewFaqsTotal">-</strong>
+                                <span class="admin-overview-sub">공개(published) <strong id="overviewFaqsPublished">-</strong>건</span>
+                            </div>
+                            <div class="admin-overview-card">
+                                <span class="admin-overview-icon">💳</span>
+                                <span class="admin-overview-label">가격 카드</span>
+                                <strong class="admin-overview-value" id="overviewPricingTotal">-</strong>
+                                <span class="admin-overview-sub">공개(published) <strong id="overviewPricingPublished">-</strong>건</span>
+                            </div>
+                            <div class="admin-overview-card">
+                                <span class="admin-overview-icon">🧾</span>
+                                <span class="admin-overview-label">최근 활동 로그</span>
+                                <strong class="admin-overview-value" id="overviewAuditCount">-</strong>
+                                <span class="admin-overview-sub" id="overviewAuditLatest">최근 기록을 불러오는 중...</span>
+                            </div>
+                        </div>
+                        <div class="admin-overview-recent">
+                            <h4>최근 활동</h4>
+                            <ul id="overviewRecentLogs" class="admin-overview-log-list">
+                                <li class="admin-overview-log-empty">활동 로그를 불러오는 중입니다...</li>
+                            </ul>
+                        </div>
+                        <p id="overviewError" class="admin-overview-error is-hidden" role="status"></p>
                     </div>
 
                     <div class="dashboard-grid">
@@ -133,8 +178,8 @@
                                 <h3>현재 및 다음 개발 단계</h3>
                             </div>
                             <div class="dashboard-card-body">
-                                <span class="status-badge status-next">F4 구현 완료 / F5 예정</span>
-                                <p>F4 현장 사진 업로드·압축·개인정보 가리기·미디어 관리 기능을 구현했습니다. 공개 프론트 노출은 F5에서 진행됩니다.</p>
+                                <span class="status-badge status-next">F7 구현 완료 / F8 예정</span>
+                                <p>F7 사이트 전역 설정·운영 감사 로그·초기 데이터 시딩·대시보드 현황 연동을 구현했습니다. 다음은 F8(온라인 문의 접수) 단계입니다.</p>
                             </div>
                         </div>
 
@@ -436,17 +481,172 @@
                     </div>
                 </section>
 
-                <!-- 6. Settings Placeholder View -->
+                <!-- 6. Settings CMS View (Phase F7 · owner 전용) -->
                 <section id="view-settings" class="admin-view-panel is-hidden">
-                    <div class="placeholder-card">
-                        <span class="placeholder-icon">⚙️</span>
+                    <div class="admin-page-header">
                         <h2>사이트 설정</h2>
-                        <p class="placeholder-desc">F7 이후 구현 예정입니다.</p>
-                        <p class="placeholder-subtext">대표자 정보, 고객센터 유선번호, 영업시간, 기본 안내 문구 관리 설정입니다.</p>
+                        <p class="admin-page-desc">홈페이지 공지 배너와 사업자·연락처 정보를 한 곳에서 관리합니다. 최고관리자(owner) 전용 메뉴이며 siteSettings/main 문서에 저장됩니다.</p>
+                    </div>
+
+                    <div id="settingsAccessDenied" class="placeholder-card is-hidden">
+                        <span class="placeholder-icon">🔒</span>
+                        <h2>접근 권한이 없습니다.</h2>
+                        <p class="placeholder-desc">사이트 설정은 owner(최고관리자) 전용입니다.</p>
+                    </div>
+
+                    <div id="settingsManagerBody">
+                        <div id="settingsAlert" class="admin-media-alert admin-crud-alert is-hidden" role="alert"></div>
+
+                        <div class="admin-crud-form">
+                            <h3 class="admin-crud-form-title">사업자 정보 및 공지 배너</h3>
+                            <form id="settingsForm" novalidate>
+                                <div class="form-row">
+                                    <div class="form-group col-half">
+                                        <label for="settingsBusinessName">상호명 <span class="required">*</span></label>
+                                        <input type="text" id="settingsBusinessName" class="admin-input" maxlength="100" placeholder="예: 청소전문가의모임 -결-" required>
+                                    </div>
+                                    <div class="form-group col-half">
+                                        <label for="settingsCeoName">대표자명 <span class="required">*</span></label>
+                                        <input type="text" id="settingsCeoName" class="admin-input" maxlength="100" placeholder="예: 석경선 / 공동대표 배종수" required>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col-half">
+                                        <label for="settingsBusinessRegistrationNumber">사업자등록번호 <span class="required">*</span></label>
+                                        <input type="text" id="settingsBusinessRegistrationNumber" class="admin-input" maxlength="20" placeholder="553-17-00098" required>
+                                        <p class="form-help">형식: 000-00-00000</p>
+                                    </div>
+                                    <div class="form-group col-half">
+                                        <label for="settingsPhone">대표전화 <span class="required">*</span></label>
+                                        <input type="text" id="settingsPhone" class="admin-input" maxlength="30" placeholder="010-9880-6415" required>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col-half">
+                                        <label for="settingsEmail">이메일 <span class="required">*</span></label>
+                                        <input type="email" id="settingsEmail" class="admin-input" maxlength="120" placeholder="gyeol.cleaning@gmail.com" required>
+                                    </div>
+                                    <div class="form-group col-half">
+                                        <label for="settingsKakaoChannelUrl">카카오 채널 URL <span class="required">*</span></label>
+                                        <input type="url" id="settingsKakaoChannelUrl" class="admin-input" maxlength="300" placeholder="https://open.kakao.com/o/..." required>
+                                    </div>
+                                </div>
+
+                                <div class="admin-settings-banner-group">
+                                    <label class="checkbox-label" for="settingsBannerEnabled">
+                                        <input type="checkbox" id="settingsBannerEnabled">
+                                        공지 배너 활성화
+                                    </label>
+                                    <p class="form-help">활성화하면 공개 페이지 상단 공지 배너에 아래 문구와 링크를 사용합니다.</p>
+                                    <div class="form-group">
+                                        <label for="settingsBannerText">공지 배너 문구</label>
+                                        <input type="text" id="settingsBannerText" class="admin-input" maxlength="200" placeholder="예: 1월 준공청소 일정 예약을 받고 있습니다">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="settingsBannerLink">공지 배너 링크</label>
+                                        <input type="text" id="settingsBannerLink" class="admin-input" maxlength="300" placeholder="예: /contact/ 또는 https://...">
+                                        <p class="form-help">비워 두면 링크 없이 문구만 표시합니다. (내부 경로는 /로 시작, 외부 링크는 https://로 시작)</p>
+                                    </div>
+                                </div>
+
+                                <div class="admin-form-actions">
+                                    <button type="submit" id="settingsSubmitBtn" class="btn-primary">설정 저장</button>
+                                    <button type="button" id="btnRefreshSettings" class="btn-secondary">다시 불러오기</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="admin-meta-info">
+                            <p><strong>저장 경로:</strong> siteSettings/main</p>
+                            <p><strong>최근 저장:</strong> <span id="settingsMetaUpdatedAt">-</span> <span id="settingsMetaUpdatedBy"></span></p>
+                        </div>
+
+                        <!-- 초기 데이터 시딩 (owner 전용 · 멱등) -->
+                        <div id="seedDataSection" class="admin-crud-form admin-seed-section">
+                            <h3 class="admin-crud-form-title">초기 데이터 시딩</h3>
+                            <p class="admin-seed-desc">지금 홈페이지에 들어 있는 정적 데이터 총 15건을 Firestore로 한 번에 옮깁니다: 기본 사이트 설정 1건, 정적 FAQ 7건, 정적 가격 카드 7건. <strong>이미 존재하는 문서 ID는 덮어쓰지 않고</strong> 없는 항목만 새로 만듭니다(여러 번 실행해도 안전합니다).</p>
+                            <div class="admin-btn-group">
+                                <button type="button" id="btnRunSeed" class="btn-primary">초기 데이터 시딩 실행</button>
+                            </div>
+                            <div id="seedAlert" class="admin-media-alert admin-crud-alert is-hidden" role="alert"></div>
+                            <div id="seedResult" class="admin-seed-result is-hidden"></div>
+                        </div>
                     </div>
                 </section>
 
-                <!-- 7. Admin Users Placeholder View -->
+                <!-- 7. Audit Log View (Phase F7 · viewer 이상 조회) -->
+                <section id="view-audit" class="admin-view-panel is-hidden">
+                    <div class="admin-page-header">
+                        <h2>감사 로그</h2>
+                        <p class="admin-page-desc">작업사례·FAQ·가격 카드·사이트 설정·초기 시딩의 주요 변경 기록입니다. 최신순으로 표시되며, 기록은 수정하거나 삭제할 수 없습니다.</p>
+                    </div>
+
+                    <div id="auditAccessDenied" class="placeholder-card is-hidden">
+                        <span class="placeholder-icon">🔒</span>
+                        <h2>접근 권한이 없습니다.</h2>
+                        <p class="placeholder-desc">감사 로그 조회 권한이 없습니다.</p>
+                    </div>
+
+                    <div id="auditManagerBody">
+                        <div class="admin-actions-bar">
+                            <div class="admin-filter-group">
+                                <label for="auditTargetTypeFilter">대상 유형:</label>
+                                <select id="auditTargetTypeFilter" class="admin-select">
+                                    <option value="all">전체 대상</option>
+                                    <option value="case">작업사례</option>
+                                    <option value="faq">FAQ</option>
+                                    <option value="pricingCard">가격 카드</option>
+                                    <option value="siteSettings">사이트 설정</option>
+                                    <option value="seed">초기 시딩</option>
+                                </select>
+                                <label for="auditActionFilter">액션:</label>
+                                <select id="auditActionFilter" class="admin-select">
+                                    <option value="all">전체 액션</option>
+                                    <option value="create">등록</option>
+                                    <option value="update">수정</option>
+                                    <option value="delete">삭제</option>
+                                    <option value="hide">숨김</option>
+                                    <option value="reorder">순서변경</option>
+                                    <option value="seed">초기 시딩</option>
+                                </select>
+                            </div>
+                            <div class="admin-btn-group">
+                                <span id="auditStats" class="admin-audit-stats"></span>
+                                <button type="button" id="btnRefreshAudit" class="btn-secondary">새로고침</button>
+                            </div>
+                        </div>
+
+                        <div id="auditAlert" class="admin-media-alert admin-crud-alert is-hidden" role="alert"></div>
+
+                        <div class="admin-table-container">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>시각</th>
+                                        <th>대상 유형</th>
+                                        <th>대상</th>
+                                        <th>액션</th>
+                                        <th>요약</th>
+                                        <th>작업자</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="auditTableBody">
+                                    <tr>
+                                        <td colspan="6" class="text-center py-4">데이터를 불러오는 중입니다...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="auditEmptyState" class="placeholder-card is-hidden">
+                            <span class="placeholder-icon">🧾</span>
+                            <h2 id="auditEmptyTitle">감사 로그가 없습니다.</h2>
+                            <p id="auditEmptyDesc" class="placeholder-desc">관리자 화면에서 사례·FAQ·가격 카드·설정을 변경하면 이곳에 자동으로 기록됩니다.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 8. Admin Users Placeholder View -->
                 <section id="view-admin-users" class="admin-view-panel is-hidden">
                     <div class="placeholder-card">
                         <span class="placeholder-icon">👥</span>

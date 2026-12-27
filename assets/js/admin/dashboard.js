@@ -2,6 +2,9 @@ import { requireAdmin, logoutAdmin, applyNavRoleVisibility } from './admin-guard
 import { initMediaManager } from './media-manager.js';
 import { initFaqManager } from './faqs-manager.js';
 import { initPricingManager } from './pricing-manager.js';
+import { initSettingsManager } from './settings-manager.js';
+import { initAuditManager } from './audit-manager.js';
+import { initOverviewManager } from './overview-manager.js';
 
 const ROLE_META = {
     owner: {
@@ -36,6 +39,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     let mediaManager = null;
     let faqManager = null;
     let pricingManager = null;
+    let settingsManager = null;
+    let auditManager = null;
+    let overviewManager = null;
 
     try {
         // 1. Check admin authentication and role permissions
@@ -97,6 +103,38 @@ document.addEventListener('DOMContentLoaded', async () => {
             pricingManager.refresh();
         }
 
+        // Phase F7: 사이트 전역 설정 CMS — owner 전용
+        function openSettingsView() {
+            if (!currentAdmin || currentAdmin.role !== 'owner') return;
+            if (!settingsManager) {
+                settingsManager = initSettingsManager({
+                    adminUser: currentAdmin,
+                    onSeeded: () => {
+                        if (overviewManager) overviewManager.refresh();
+                    }
+                });
+            }
+            settingsManager.refresh();
+        }
+
+        // Phase F7: 운영 감사 로그 — viewer 이상 조회
+        function openAuditView() {
+            if (!currentAdmin) return;
+            if (!auditManager) {
+                auditManager = initAuditManager({ adminUser: currentAdmin });
+            }
+            auditManager.refresh();
+        }
+
+        // Phase F7: 대시보드 운영 현황 (실제 Firestore 카운트)
+        function openOverview() {
+            if (!currentAdmin) return;
+            if (!overviewManager) {
+                overviewManager = initOverviewManager({ adminUser: currentAdmin });
+            }
+            overviewManager.refresh();
+        }
+
         function activateView(btn, options = {}) {
             if (!btn || btn.classList.contains('is-hidden')) return false;
             const targetViewId = btn.getAttribute('data-target-view');
@@ -118,6 +156,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                 openFaqView();
             } else if (targetViewId === 'view-pricing') {
                 openPricingView();
+            } else if (targetViewId === 'view-settings') {
+                openSettingsView();
+            } else if (targetViewId === 'view-audit') {
+                openAuditView();
+            } else if (targetViewId === 'view-dashboard') {
+                openOverview();
             }
 
             if (!options.skipHash) {
@@ -149,6 +193,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         activateViewByHash();
         window.addEventListener('hashchange', activateViewByHash);
+
+        // 첫 화면이 대시보드면 운영 현황 카운트를 바로 불러온다
+        const initialPanel = document.querySelector('.admin-view-panel:not(.is-hidden)');
+        if (!initialPanel || initialPanel.id === 'view-dashboard') {
+            openOverview();
+        }
 
         // 5. Mobile sidebar toggle
         const sidebarToggle = document.getElementById('sidebarToggle');

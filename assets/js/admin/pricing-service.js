@@ -20,6 +20,7 @@ import {
   orderBy,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { recordAuditLog } from "./audit-service.js";
 
 export const PRICING_COLLECTION = "pricingCards";
 export const PRICING_STATUSES = ["draft", "published", "hidden"];
@@ -167,6 +168,16 @@ export async function createPricingCard(cardData, adminUser) {
     updatedBy: adminUser.uid
   };
   const docRef = await addDoc(collection(db, PRICING_COLLECTION), payload);
+
+  // Phase F7: 감사 로그 (best-effort — 실패해도 본 저장에 영향 없음)
+  await recordAuditLog({
+    targetType: "pricingCard",
+    targetId: docRef.id,
+    targetLabel: payload.title,
+    action: "create",
+    summary: `가격 카드 '${payload.title}' 등록 (그룹: ${payload.group}, 상태: ${payload.status})`
+  }, adminUser);
+
   return docRef.id;
 }
 
@@ -190,6 +201,16 @@ export async function updatePricingCard(cardId, cardData, adminUser) {
     updatedAt: serverTimestamp(),
     updatedBy: adminUser.uid
   });
+
+  // Phase F7: 감사 로그 (best-effort)
+  const updatedPayload = buildPricingPayload(cardData);
+  await recordAuditLog({
+    targetType: "pricingCard",
+    targetId: cardId,
+    targetLabel: updatedPayload.title,
+    action: "update",
+    summary: `가격 카드 '${updatedPayload.title}' 수정 (그룹: ${updatedPayload.group}, 상태: ${updatedPayload.status})`
+  }, adminUser);
 }
 
 /**
@@ -208,6 +229,16 @@ export async function setPricingCardStatus(cardId, status, adminUser) {
     updatedAt: serverTimestamp(),
     updatedBy: adminUser.uid
   });
+
+  // Phase F7: 감사 로그 (best-effort)
+  const statusLabel = PRICING_STATUS_LABELS[status] || status;
+  await recordAuditLog({
+    targetType: "pricingCard",
+    targetId: cardId,
+    targetLabel: cardId,
+    action: status === "hidden" ? "hide" : "update",
+    summary: status === "hidden" ? `가격 카드 숨김 처리 (${statusLabel})` : `가격 카드 상태 변경 → ${statusLabel}`
+  }, adminUser);
 }
 
 /**
@@ -218,6 +249,15 @@ export async function setPricingCardStatus(cardId, status, adminUser) {
 export async function deletePricingCard(cardId, adminUser) {
   assertOwner(adminUser);
   await deleteDoc(doc(db, PRICING_COLLECTION, cardId));
+
+  // Phase F7: 감사 로그 (best-effort)
+  await recordAuditLog({
+    targetType: "pricingCard",
+    targetId: cardId,
+    targetLabel: cardId,
+    action: "delete",
+    summary: "가격 카드 삭제"
+  }, adminUser);
 }
 
 /**
@@ -272,5 +312,17 @@ export async function applyPricingSortOrders(changes, adminUser) {
       updatedBy: adminUser.uid
     });
   }
+
+  // Phase F7: 감사 로그 — 순서 변경 묶음당 1건 (best-effort)
+  if (list.length > 0) {
+    await recordAuditLog({
+      targetType: "pricingCard",
+      targetId: "pricing-sort-order",
+      targetLabel: "가격 카드 정렬 순서",
+      action: "reorder",
+      summary: `가격 카드 정렬 순서 변경 (${list.length}건)`
+    }, adminUser);
+  }
+
   return list.length;
 }

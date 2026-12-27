@@ -13,6 +13,7 @@ import {
   serverTimestamp,
   Timestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { recordAuditLog } from "./audit-service.js";
 
 const CASES_COLLECTION = "cases";
 
@@ -261,13 +262,25 @@ export async function createCase(caseData, adminUser) {
 
   // 폼에서 미리 생성한 문서 ID가 있으면 그 ID로 생성 (Storage 경로 cases/{caseId}/... 와 일치)
   const explicitCaseId = typeof caseData.caseId === "string" ? caseData.caseId.trim() : "";
+  let newCaseId;
   if (explicitCaseId) {
     await setDoc(doc(db, CASES_COLLECTION, explicitCaseId), payload);
-    return explicitCaseId;
+    newCaseId = explicitCaseId;
+  } else {
+    const docRef = await addDoc(casesRef, payload);
+    newCaseId = docRef.id;
   }
 
-  const docRef = await addDoc(casesRef, payload);
-  return docRef.id;
+  // Phase F7: 감사 로그 (best-effort — 실패해도 본 저장에 영향 없음)
+  await recordAuditLog({
+    targetType: "case",
+    targetId: newCaseId,
+    targetLabel: payload.title,
+    action: "create",
+    summary: `작업사례 '${payload.title}' 등록 (상태: ${payload.status})`
+  }, adminUser);
+
+  return newCaseId;
 }
 
 /**
@@ -326,6 +339,15 @@ export async function updateCase(caseId, caseData, adminUser) {
   }
 
   await updateDoc(docRef, payload);
+
+  // Phase F7: 감사 로그 (best-effort)
+  await recordAuditLog({
+    targetType: "case",
+    targetId: caseId,
+    targetLabel: payload.title,
+    action: "update",
+    summary: `작업사례 '${payload.title}' 수정 (상태: ${payload.status})`
+  }, adminUser);
 }
 
 /**
@@ -345,6 +367,15 @@ export async function setPublicApproval(caseId, approved, adminUser) {
     updatedAt: serverTimestamp(),
     updatedBy: adminUser.uid
   });
+
+  // Phase F7: 감사 로그 (best-effort)
+  await recordAuditLog({
+    targetType: "case",
+    targetId: caseId,
+    targetLabel: caseId,
+    action: "update",
+    summary: `작업사례 공개 승인 ${approved === true ? "설정" : "해제"}`
+  }, adminUser);
 }
 
 /**
@@ -360,6 +391,15 @@ export async function hideCase(caseId, adminUser) {
     updatedAt: serverTimestamp(),
     updatedBy: adminUser.uid
   });
+
+  // Phase F7: 감사 로그 (best-effort)
+  await recordAuditLog({
+    targetType: "case",
+    targetId: caseId,
+    targetLabel: caseId,
+    action: "hide",
+    summary: "작업사례 숨김 처리"
+  }, adminUser);
 }
 
 /**

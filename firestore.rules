@@ -87,6 +87,52 @@ service cloud.firestore {
         && validContentStatus();
     }
 
+    // Phase F7: 사이트 전역 설정(siteSettings/{docId}) 필수 필드 검증
+    // (상호명, 대표자명, 사업자등록번호, 대표전화, 이메일, 카카오 채널 URL, 공지 배너 3필드)
+    function validSiteSettingsPayload() {
+      return request.resource.data.keys().hasAll([
+          "businessName", "ceoName", "businessRegistrationNumber", "phone", "email",
+          "kakaoChannelUrl", "bannerEnabled", "bannerText", "bannerLink"
+        ])
+        && request.resource.data.businessName is string
+        && request.resource.data.businessName.size() > 0
+        && request.resource.data.ceoName is string
+        && request.resource.data.ceoName.size() > 0
+        && request.resource.data.businessRegistrationNumber is string
+        && request.resource.data.businessRegistrationNumber.matches("^[0-9]{3}-[0-9]{2}-[0-9]{5}$")
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() > 0
+        && request.resource.data.email is string
+        && request.resource.data.email.matches("^[^@ ]+@[^@ ]+\\.[^@ ]+$")
+        && request.resource.data.kakaoChannelUrl is string
+        && request.resource.data.kakaoChannelUrl.matches("^https?://.+")
+        && request.resource.data.bannerEnabled is bool
+        && request.resource.data.bannerText is string
+        && request.resource.data.bannerLink is string
+        && request.resource.data.updatedBy == request.auth.uid;
+    }
+
+    // Phase F7: 감사 로그(auditLogs/{logId}) 생성 페이로드 검증
+    // (작성자 UID는 로그인한 관리자 본인이어야 한다)
+    function validAuditLogPayload() {
+      return request.resource.data.keys().hasAll([
+          "actorUid", "actorEmail", "actorRole", "targetType", "targetId",
+          "targetLabel", "action", "summary", "createdAt"
+        ])
+        && request.resource.data.actorUid is string
+        && request.resource.data.actorUid == request.auth.uid
+        && request.resource.data.actorEmail is string
+        && request.resource.data.actorRole in ["owner", "editor", "viewer"]
+        && request.resource.data.targetType in ["case", "faq", "pricingCard", "siteSettings", "seed"]
+        && request.resource.data.targetId is string
+        && request.resource.data.targetLabel is string
+        && request.resource.data.action in ["create", "update", "delete", "hide", "reorder", "seed"]
+        && request.resource.data.summary is string
+        && request.resource.data.summary.size() > 0
+        && request.resource.data.summary.size() <= 500
+        && request.resource.data.createdAt is timestamp;
+    }
+
     match /adminUsers/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list: if isOwner();
@@ -128,6 +174,22 @@ service cloud.firestore {
       allow get, list: if isViewer() || resource.data.status == "published";
       allow create, update: if isOwner() && validPricingCardPayload();
       allow delete: if isOwner();
+    }
+
+    // Phase F7: 사이트 전역 설정 — 읽기는 공개 배너·연락처 표시용으로 누구나 가능,
+    // 생성/수정은 owner 전용 + 필수 필드 검증, 삭제는 owner 전용
+    match /siteSettings/{docId} {
+      allow get, list: if true;
+      allow create, update: if isOwner() && validSiteSettingsPayload();
+      allow delete: if isOwner();
+    }
+
+    // Phase F7: 감사 로그 — 조회는 viewer 이상, 생성은 editor 이상(작성자 본인 UID),
+    // 수정·삭제는 전면 거부(기록 불변성)
+    match /auditLogs/{logId} {
+      allow get, list: if isViewer();
+      allow create: if isEditor() && validAuditLogPayload();
+      allow update, delete: if false;
     }
 
     match /{document=**} {
