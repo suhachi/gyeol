@@ -16,7 +16,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // 2. FAQ 아코디언 로직
     const faqItems = document.querySelectorAll('.faq-item');
     faqItems.forEach(item => {
+        // Phase F6: Firestore 동적 FAQ(faq-public.js)는 자체 클릭 위임으로 처리
+        if (item.closest && item.closest('.faq-list[data-faq-dynamic="true"]')) return;
         const question = item.querySelector('.faq-question');
+        if (!question) return;
         question.addEventListener('click', () => {
             const isActive = item.classList.contains('active');
             

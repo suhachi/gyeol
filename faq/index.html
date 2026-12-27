@@ -11,7 +11,7 @@
     <meta property="og:title" content="FAQ | 청소전문가의모임 -결-">
     <meta property="og:description" content="견적부터 사후 관리까지 자주 묻는 질문을 모았습니다.">
     <link rel="stylesheet" href="../assets/css/style.css">
-    <script type="application/ld+json">
+    <script type="application/ld+json" id="faqJsonLd">
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -108,7 +108,7 @@
 
         <section class="subpage-section">
             <div class="container">
-                <div class="faq-list">
+                <div class="faq-list" id="faqList">
                     <h3 class="faq-category">견적 및 추가금</h3>
                     
                     <div class="faq-item">
@@ -191,5 +191,6 @@
         <a href="tel:01098806415" class="cta-call">전화 상담</a>
     </div>
     <script src="../assets/js/main.js" defer></script>
+    <script type="module" src="../assets/js/faq-public.js"></script>
 </body>
 </html>

@@ -2079,3 +2079,15 @@ body {
     .ba-compare-card { padding: 12px; }
     .ba-pair { gap: 8px; }
 }
+
+/* ==============================================================
+   Phase F6: FAQ / 가격 카드 동적 콘텐츠 줄바꿈 보호
+   ============================================================== */
+.faq-question,
+.faq-answer,
+.price-card h3,
+.price-card .price-amount,
+.price-card .price-details li {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}

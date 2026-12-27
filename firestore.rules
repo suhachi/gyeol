@@ -51,6 +51,42 @@ service cloud.firestore {
         == resource.data.get("publicApproved", false);
     }
 
+    // Phase F6: FAQ / 가격 카드 공통 상태 검증
+    function validContentStatus() {
+      return request.resource.data.status == "draft"
+        || request.resource.data.status == "published"
+        || request.resource.data.status == "hidden";
+    }
+
+    // Phase F6: FAQ 필수 필드 검증 (question, answer, category, sortOrder, status)
+    function validFaqPayload() {
+      return request.resource.data.keys().hasAll(["question", "answer", "category", "sortOrder", "status"])
+        && request.resource.data.question is string
+        && request.resource.data.question.size() > 0
+        && request.resource.data.answer is string
+        && request.resource.data.answer.size() > 0
+        && request.resource.data.category is string
+        && request.resource.data.category.size() > 0
+        && request.resource.data.sortOrder is number
+        && validContentStatus();
+    }
+
+    // Phase F6: 가격 카드 필수 필드 검증
+    // (group, title, priceText, basicScope, extraScope, sortOrder, status)
+    function validPricingCardPayload() {
+      return request.resource.data.keys().hasAll(["group", "title", "priceText", "basicScope", "extraScope", "sortOrder", "status"])
+        && request.resource.data.group is string
+        && request.resource.data.group.size() > 0
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.priceText is string
+        && request.resource.data.priceText.size() > 0
+        && request.resource.data.basicScope is string
+        && request.resource.data.extraScope is string
+        && request.resource.data.sortOrder is number
+        && validContentStatus();
+    }
+
     match /adminUsers/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list: if isOwner();
@@ -77,6 +113,20 @@ service cloud.firestore {
           || publicApprovedUnchanged()
         );
 
+      allow delete: if isOwner();
+    }
+
+    // Phase F6: FAQ — 읽기는 viewer 이상 또는 공개(published), 생성/수정은 editor 이상, 삭제는 owner
+    match /faqs/{faqId} {
+      allow get, list: if isViewer() || resource.data.status == "published";
+      allow create, update: if isEditor() && validFaqPayload();
+      allow delete: if isOwner();
+    }
+
+    // Phase F6: 가격 카드 — 읽기는 viewer 이상 또는 공개(published), 생성/수정/삭제는 owner 전용
+    match /pricingCards/{cardId} {
+      allow get, list: if isViewer() || resource.data.status == "published";
+      allow create, update: if isOwner() && validPricingCardPayload();
       allow delete: if isOwner();
     }
 

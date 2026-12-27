@@ -210,23 +210,229 @@
                     </div>
                 </section>
 
-                <!-- 4. FAQ Placeholder View -->
+                <!-- 4. FAQ CMS View (Phase F6 · editor 이상) -->
                 <section id="view-faq" class="admin-view-panel is-hidden">
-                    <div class="placeholder-card">
-                        <span class="placeholder-icon">❓</span>
+                    <div class="admin-page-header">
                         <h2>FAQ 관리</h2>
-                        <p class="placeholder-desc">F5 이후 구현 예정입니다.</p>
-                        <p class="placeholder-subtext">자주 묻는 질문 추가, 수정, 순서 변경 기능이 지원됩니다.</p>
+                        <p class="admin-page-desc">홈페이지 /faq/ 에 노출되는 자주 묻는 질문을 등록·수정·정렬합니다. 상태가 '공개(published)'인 항목만 /faq/ 에 반영되며, 공개 FAQ가 1건 이상이면 /faq/ 의 화면과 FAQPage 구조화 데이터가 자동으로 최신화됩니다.</p>
+                    </div>
+
+                    <div id="faqAccessDenied" class="placeholder-card is-hidden">
+                        <span class="placeholder-icon">🔒</span>
+                        <h2>접근 권한이 없습니다.</h2>
+                        <p class="placeholder-desc">FAQ 관리는 editor(작성자) 이상 권한이 필요합니다.</p>
+                    </div>
+
+                    <div id="faqManagerBody">
+                        <div class="admin-actions-bar">
+                            <div class="admin-filter-group">
+                                <label for="faqCategoryFilter">카테고리:</label>
+                                <select id="faqCategoryFilter" class="admin-select">
+                                    <option value="all">전체 카테고리</option>
+                                </select>
+                                <label for="faqStatusFilter">상태:</label>
+                                <select id="faqStatusFilter" class="admin-select">
+                                    <option value="all">전체 상태</option>
+                                    <option value="published">공개 (published)</option>
+                                    <option value="draft">임시저장 (draft)</option>
+                                    <option value="hidden">숨김 (hidden)</option>
+                                </select>
+                            </div>
+                            <div class="admin-btn-group">
+                                <button type="button" id="btnNewFaq" class="btn-primary">+ 새 FAQ 등록</button>
+                                <button type="button" id="btnRefreshFaqs" class="btn-secondary">새로고침</button>
+                            </div>
+                        </div>
+
+                        <div id="faqAlert" class="admin-media-alert admin-crud-alert is-hidden" role="alert"></div>
+
+                        <div id="faqFormWrap" class="admin-crud-form is-hidden">
+                            <h3 id="faqFormTitle" class="admin-crud-form-title">새 FAQ 등록</h3>
+                            <form id="faqForm" novalidate>
+                                <input type="hidden" id="faqId" value="">
+                                <div class="form-row">
+                                    <div class="form-group col-half">
+                                        <label for="faqCategory">카테고리 <span class="required">*</span></label>
+                                        <input type="text" id="faqCategory" class="admin-input" list="faqCategorySuggestions" maxlength="60" placeholder="예: 견적 및 추가금" required>
+                                        <datalist id="faqCategorySuggestions">
+                                            <option value="견적 및 추가금"></option>
+                                            <option value="작업 범위"></option>
+                                            <option value="작업 및 검수"></option>
+                                        </datalist>
+                                    </div>
+                                    <div class="form-group col-half">
+                                        <label for="faqSortOrder">정렬 순서</label>
+                                        <input type="number" id="faqSortOrder" class="admin-input" step="1" value="0">
+                                        <p class="form-help">작을수록 먼저 표시됩니다. 목록의 ▲▼ 버튼으로도 순서를 바꿀 수 있습니다.</p>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="faqQuestion">질문 <span class="required">*</span></label>
+                                    <input type="text" id="faqQuestion" class="admin-input" maxlength="300" placeholder="예: 견적 금액이 현장에서 바뀌기도 하나요?" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="faqAnswer">답변 <span class="required">*</span></label>
+                                    <textarea id="faqAnswer" class="admin-textarea" rows="5" maxlength="5000" placeholder="고객에게 표시할 답변을 입력하세요. 줄바꿈으로 문단을 나눌 수 있습니다." required></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="faqStatus">상태</label>
+                                    <select id="faqStatus" class="admin-select">
+                                        <option value="draft">임시저장 (draft)</option>
+                                        <option value="published">공개 (published) — /faq/ 에 노출</option>
+                                        <option value="hidden">숨김 (hidden)</option>
+                                    </select>
+                                </div>
+                                <div class="admin-form-actions">
+                                    <button type="submit" id="faqSubmitBtn" class="btn-primary">FAQ 등록</button>
+                                    <button type="button" id="faqCancelBtn" class="btn-secondary">취소</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="admin-table-container">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>순서</th>
+                                        <th>카테고리</th>
+                                        <th>질문 / 답변</th>
+                                        <th>상태</th>
+                                        <th>수정일</th>
+                                        <th>관리</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="faqsTableBody">
+                                    <tr>
+                                        <td colspan="6" class="text-center py-4">데이터를 불러오는 중입니다...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="faqsEmptyState" class="placeholder-card is-hidden">
+                            <span class="placeholder-icon">📭</span>
+                            <h2 id="faqsEmptyTitle">등록된 FAQ가 없습니다.</h2>
+                            <p id="faqsEmptyDesc" class="placeholder-desc">첫 FAQ를 등록해 보세요. 등록 전까지 /faq/ 는 기본 정적 FAQ를 그대로 보여줍니다.</p>
+                        </div>
                     </div>
                 </section>
 
-                <!-- 5. Pricing Placeholder View -->
+                <!-- 5. Pricing Cards CMS View (Phase F6 · owner 전용) -->
                 <section id="view-pricing" class="admin-view-panel is-hidden">
-                    <div class="placeholder-card">
-                        <span class="placeholder-icon">💳</span>
+                    <div class="admin-page-header">
                         <h2>가격 카드 관리</h2>
-                        <p class="placeholder-desc">F6 이후 구현 예정입니다.</p>
-                        <p class="placeholder-subtext">서비스별 정찰제 단가표 및 할인 안내 카드 콘텐츠 관리가 지원됩니다.</p>
+                        <p class="admin-page-desc">홈페이지 /pricing/ 에 노출되는 기준가 카드를 관리합니다. 최고관리자(owner) 전용 메뉴이며, 상태가 '공개(published)'인 카드가 1건 이상이면 /pricing/ 의 가격표가 자동으로 최신화됩니다.</p>
+                    </div>
+
+                    <div id="pricingAccessDenied" class="placeholder-card is-hidden">
+                        <span class="placeholder-icon">🔒</span>
+                        <h2>접근 권한이 없습니다.</h2>
+                        <p class="placeholder-desc">가격 카드 관리는 owner(최고관리자) 전용입니다.</p>
+                    </div>
+
+                    <div id="pricingManagerBody">
+                        <div class="admin-actions-bar">
+                            <div class="admin-filter-group">
+                                <label for="pricingGroupFilter">그룹:</label>
+                                <select id="pricingGroupFilter" class="admin-select">
+                                    <option value="all">전체 그룹</option>
+                                </select>
+                                <label for="pricingStatusFilter">상태:</label>
+                                <select id="pricingStatusFilter" class="admin-select">
+                                    <option value="all">전체 상태</option>
+                                    <option value="published">공개 (published)</option>
+                                    <option value="draft">임시저장 (draft)</option>
+                                    <option value="hidden">숨김 (hidden)</option>
+                                </select>
+                            </div>
+                            <div class="admin-btn-group">
+                                <button type="button" id="btnNewPricing" class="btn-primary">+ 새 가격 카드 등록</button>
+                                <button type="button" id="btnRefreshPricing" class="btn-secondary">새로고침</button>
+                            </div>
+                        </div>
+
+                        <div id="pricingAlert" class="admin-media-alert admin-crud-alert is-hidden" role="alert"></div>
+
+                        <div id="pricingFormWrap" class="admin-crud-form is-hidden">
+                            <h3 id="pricingFormTitle" class="admin-crud-form-title">새 가격 카드 등록</h3>
+                            <form id="pricingForm" novalidate>
+                                <input type="hidden" id="pricingId" value="">
+                                <div class="form-row">
+                                    <div class="form-group col-half">
+                                        <label for="pricingGroup">그룹 <span class="required">*</span></label>
+                                        <input type="text" id="pricingGroup" class="admin-input" list="pricingGroupSuggestions" maxlength="60" placeholder="예: 주거공간" required>
+                                        <datalist id="pricingGroupSuggestions">
+                                            <option value="주거공간"></option>
+                                            <option value="공사·상업공간"></option>
+                                        </datalist>
+                                        <p class="form-help">같은 그룹끼리 한 섹션으로 묶입니다. 섹션 제목은 '그룹명 + 청소 기준가'로 표시됩니다.</p>
+                                    </div>
+                                    <div class="form-group col-half">
+                                        <label for="pricingSortOrder">정렬 순서</label>
+                                        <input type="number" id="pricingSortOrder" class="admin-input" step="1" value="0">
+                                        <p class="form-help">작을수록 먼저 표시됩니다. 목록의 ▲▼ 버튼으로도 순서를 바꿀 수 있습니다.</p>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col-half">
+                                        <label for="pricingTitle">제목 <span class="required">*</span></label>
+                                        <input type="text" id="pricingTitle" class="admin-input" maxlength="120" placeholder="예: 입주·이사청소" required>
+                                    </div>
+                                    <div class="form-group col-half">
+                                        <label for="pricingPriceText">가격 표기 <span class="required">*</span></label>
+                                        <input type="text" id="pricingPriceText" class="admin-input" maxlength="120" placeholder="예: 평당 12,000원 ~ 15,000원" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pricingBasicScope">기본 범위</label>
+                                    <textarea id="pricingBasicScope" class="admin-textarea" rows="2" maxlength="500" placeholder="예: 방/거실/주방/욕실/실내창틀 정리"></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pricingExtraScope">별도 협의</label>
+                                    <textarea id="pricingExtraScope" class="admin-textarea" rows="2" maxlength="500" placeholder="예: 곰팡이, 외창, 끈끈이 제거, 고오염"></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pricingStatus">상태</label>
+                                    <select id="pricingStatus" class="admin-select">
+                                        <option value="draft">임시저장 (draft)</option>
+                                        <option value="published">공개 (published) — /pricing/ 에 노출</option>
+                                        <option value="hidden">숨김 (hidden)</option>
+                                    </select>
+                                </div>
+                                <div class="admin-form-actions">
+                                    <button type="submit" id="pricingSubmitBtn" class="btn-primary">가격 카드 등록</button>
+                                    <button type="button" id="pricingCancelBtn" class="btn-secondary">취소</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="admin-table-container">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>순서</th>
+                                        <th>그룹</th>
+                                        <th>제목 / 가격 표기</th>
+                                        <th>기본 범위</th>
+                                        <th>별도 협의</th>
+                                        <th>상태</th>
+                                        <th>수정일</th>
+                                        <th>관리</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pricingTableBody">
+                                    <tr>
+                                        <td colspan="8" class="text-center py-4">데이터를 불러오는 중입니다...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="pricingEmptyState" class="placeholder-card is-hidden">
+                            <span class="placeholder-icon">📭</span>
+                            <h2 id="pricingEmptyTitle">등록된 가격 카드가 없습니다.</h2>
+                            <p id="pricingEmptyDesc" class="placeholder-desc">첫 가격 카드를 등록해 보세요. 등록 전까지 /pricing/ 는 기본 정적 가격표를 그대로 보여줍니다.</p>
+                        </div>
                     </div>
                 </section>
 

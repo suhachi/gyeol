@@ -1,5 +1,7 @@
 import { requireAdmin, logoutAdmin, applyNavRoleVisibility } from './admin-guard.js';
 import { initMediaManager } from './media-manager.js';
+import { initFaqManager } from './faqs-manager.js';
+import { initPricingManager } from './pricing-manager.js';
 
 const ROLE_META = {
     owner: {
@@ -32,6 +34,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     let currentAdmin = null;
     let mediaManager = null;
+    let faqManager = null;
+    let pricingManager = null;
 
     try {
         // 1. Check admin authentication and role permissions
@@ -74,6 +78,25 @@ document.addEventListener('DOMContentLoaded', async () => {
             mediaManager.refresh();
         }
 
+        // Phase F6: FAQ CMS — editor 이상만 접근
+        function openFaqView() {
+            if (!currentAdmin) return;
+            if (currentAdmin.role !== 'owner' && currentAdmin.role !== 'editor') return;
+            if (!faqManager) {
+                faqManager = initFaqManager({ adminUser: currentAdmin });
+            }
+            faqManager.refresh();
+        }
+
+        // Phase F6: 가격 카드 CMS — owner 전용
+        function openPricingView() {
+            if (!currentAdmin || currentAdmin.role !== 'owner') return;
+            if (!pricingManager) {
+                pricingManager = initPricingManager({ adminUser: currentAdmin });
+            }
+            pricingManager.refresh();
+        }
+
         function activateView(btn, options = {}) {
             if (!btn || btn.classList.contains('is-hidden')) return false;
             const targetViewId = btn.getAttribute('data-target-view');
@@ -91,6 +114,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             if (targetViewId === 'view-media') {
                 openMediaView();
+            } else if (targetViewId === 'view-faq') {
+                openFaqView();
+            } else if (targetViewId === 'view-pricing') {
+                openPricingView();
             }
 
             if (!options.skipHash) {
@@ -114,11 +141,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
 
         // 외부 링크(/admin/#media 등) 해시 진입 시 해당 뷰 활성화
-        const initialHash = window.location.hash;
-        if (initialHash) {
-            const hashBtn = menuButtons.find(b => b.getAttribute('href') === initialHash);
+        function activateViewByHash() {
+            const hash = window.location.hash;
+            if (!hash) return;
+            const hashBtn = menuButtons.find(b => b.getAttribute('href') === hash);
             if (hashBtn) activateView(hashBtn, { skipHash: true });
         }
+        activateViewByHash();
+        window.addEventListener('hashchange', activateViewByHash);
 
         // 5. Mobile sidebar toggle
         const sidebarToggle = document.getElementById('sidebarToggle');
