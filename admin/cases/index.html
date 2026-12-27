@@ -82,7 +82,7 @@
                     <div class="admin-privacy-icon">⚠️</div>
                     <div class="admin-privacy-text">
                         <strong>개인정보 및 영업정보 보호 안내</strong>
-                        <p>작업사례에는 고객 실명, 전화번호, 상세주소, 동·호수, 차량번호, 출입 비밀번호, 가족사진, 계약서, 영수증, 매출자료 등 개인정보와 영업정보를 입력하지 마세요. 지역은 시·군·구 수준으로만 입력하고, 실제 공개 여부는 F5 공개 연동 단계에서 별도 검수합니다.</p>
+                        <p>작업사례에는 고객 실명, 전화번호, 상세주소, 동·호수, 차량번호, 출입 비밀번호, 가족사진, 계약서, 영수증, 매출자료 등 개인정보와 영업정보를 입력하지 마세요. 지역은 시·군·구 수준으로만 입력하고, 실제 공개 여부는 최고관리자(owner)의 공개 승인(publicApproved) 후에만 반영됩니다.</p>
                     </div>
                 </div>
 
@@ -96,6 +96,7 @@
                             <option value="published">공개 (published)</option>
                             <option value="hidden">숨김 (hidden)</option>
                             <option value="featured">대표 노출 (featured)</option>
+                            <option value="approved">공개 승인됨 (publicApproved)</option>
                         </select>
                     </div>
                     <div class="admin-btn-group">
@@ -117,6 +118,7 @@
                                 <th>지역</th>
                                 <th>서비스 유형</th>
                                 <th>상태</th>
+                                <th>공개 승인</th>
                                 <th>대표 노출</th>
                                 <th>수정일</th>
                                 <th>작성자</th>
@@ -125,7 +127,7 @@
                         </thead>
                         <tbody id="casesTableBody">
                             <tr>
-                                <td colspan="8" class="text-center py-4">데이터를 불러오는 중입니다...</td>
+                                <td colspan="9" class="text-center py-4">데이터를 불러오는 중입니다...</td>
                             </tr>
                         </tbody>
                     </table>

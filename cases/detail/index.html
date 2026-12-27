@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>작업사례 상세 | 청소전문가의모임 -결-</title>
+    <meta name="description" content="청소전문가의모임 -결-의 실제 작업사례 상세 페이지입니다.">
+    <link rel="canonical" id="caseDetailCanonical" href="https://gyeol-cleaning.com/cases/detail/">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://gyeol-cleaning.com/cases/detail/">
+    <meta property="og:title" content="작업사례 상세 | 청소전문가의모임 -결-">
+    <meta property="og:description" content="다양한 청소 현장의 비포/애프터 사례 상세보기">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [{
+        "@type": "ListItem",
+        "position": 1,
+        "name": "홈",
+        "item": "https://gyeol-cleaning.com/"
+      },{
+        "@type": "ListItem",
+        "position": 2,
+        "name": "작업사례",
+        "item": "https://gyeol-cleaning.com/cases/"
+      },{
+        "@type": "ListItem",
+        "position": 3,
+        "name": "작업사례 상세"
+      }]
+    }
+    </script>
+</head>
+<body data-cases-page="detail">
+    <header class="header">
+        <div class="container header-content">
+            <a href="/" class="logo">청소전문가의모임 -결-</a>
+            <button class="mobile-menu-btn" aria-label="메뉴 열기">☰</button>
+            <nav class="nav-links">
+                <a href="/#services">서비스</a>
+                <a href="/pricing/">견적기준</a>
+                <a href="/process/">작업과정</a>
+                <a href="/faq/">FAQ</a>
+                <a href="/contact/">문의하기</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="subpage-section case-detail-page">
+            <div class="container">
+                <nav class="case-breadcrumb" aria-label="현재 위치">
+                    <a href="/">홈</a>
+                    <span aria-hidden="true">›</span>
+                    <a href="/cases/">작업사례</a>
+                    <span aria-hidden="true">›</span>
+                    <span id="caseBreadcrumbCurrent">상세</span>
+                </nav>
+
+                <!-- 로딩 스켈레톤 -->
+                <div id="caseDetailLoading" class="case-detail-loading" role="status" aria-live="polite">
+                    <p class="case-detail-loading-text">작업사례를 불러오는 중입니다...</p>
+                    <div class="case-skeleton-line case-skeleton-line--short" aria-hidden="true"></div>
+                    <div class="case-skeleton-line case-skeleton-line--title" aria-hidden="true"></div>
+                    <div class="case-skeleton-line" aria-hidden="true"></div>
+                    <div class="case-skeleton-line case-skeleton-line--medium" aria-hidden="true"></div>
+                </div>
+
+                <!-- 미존재 slug · 미승인 사례 · 조회 오류 안내 -->
+                <div id="caseDetailState" class="cases-state is-hidden" role="alert">
+                    <span class="cases-state-icon" aria-hidden="true">🔎</span>
+                    <h1 id="caseDetailStateTitle">작업사례를 찾을 수 없습니다.</h1>
+                    <p id="caseDetailStateDesc">비공개 처리되었거나 존재하지 않는 작업사례입니다. 다른 작업사례를 확인해 주세요.</p>
+                    <div class="cases-state-actions">
+                        <a href="/cases/" class="btn btn-primary" id="caseDetailBackBtn">작업사례 목록으로 돌아가기</a>
+                        <button type="button" class="btn btn-outline is-hidden" id="caseDetailRetryBtn">다시 불러오기</button>
+                    </div>
+                </div>
+
+                <!-- 승인된 작업사례 상세 (cases-public.js 가 렌더링) -->
+                <article id="caseDetailArticle" class="case-detail is-hidden"></article>
+
+                <noscript>
+                    <div class="cases-state">
+                        <span class="cases-state-icon" aria-hidden="true">📸</span>
+                        <h3>작업사례를 보려면 JavaScript를 허용해 주세요.</h3>
+                        <p>사진으로 견적을 문의하시려면 카카오톡 또는 전화로 연락해 주세요.</p>
+                        <div class="cases-state-actions">
+                            <a href="/cases/" class="btn btn-primary">작업사례 목록으로</a>
+                            <a href="/kakao" class="btn btn-outline">카카오톡 사진견적</a>
+                        </div>
+                    </div>
+                </noscript>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container text-center">
+            <p><strong>청소전문가의모임 -결-</strong></p>
+            <p>대표번호: <a href="tel:01098806415">010-9880-6415</a> | <a href="/kakao">카카오톡 문의</a></p>
+            <p>서비스 가능 지역: 부산, 양산, 김해, 울산, 경남권 협의</p>
+            <p>사업자 정보: KS컴퍼니 · 대표: 석경선 / 공동대표: 배종수 · 사업자등록번호: 553-17-00098 · 대표번호: 010-9880-6415</p>
+            <p class="mt-20 footer-copy">&copy; 2026 청소전문가의모임 -결-. All rights reserved.</p>
+        </div>
+    </footer>
+    <div class="sticky-cta">
+        <a href="/kakao" class="cta-kakao">카카오톡 문의</a>
+        <a href="tel:01098806415" class="cta-call">전화 상담</a>
+    </div>
+    <script src="../../assets/js/main.js" defer></script>
+    <script type="module" src="../../assets/js/cases-public.js"></script>
+</body>
+</html>

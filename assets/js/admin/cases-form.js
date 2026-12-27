@@ -5,7 +5,8 @@ import {
     getCaseById,
     isValidSlug,
     checkSlugExists,
-    generateCaseId
+    generateCaseId,
+    canChangePublicApproval
 } from './cases-service.js';
 import { initCasesMediaUploader } from './cases-media.js';
 
@@ -31,6 +32,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let isEditMode = false;
     let caseDocId = null;        // Storage 경로 cases/{caseId}/... 와 일치시킬 문서 ID
     let mediaUploader = null;    // Phase F4 현장 사진 업로더
+    let canApprovePublic = false; // Phase F5 공개 승인(publicApproved) 변경 권한 (owner 전용)
 
     try {
         // 1. Authenticate & verify permission
@@ -42,6 +44,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // 1-1. 역할별 사이드바 메뉴 가시성 (모든 관리자 페이지 공통 규칙)
         applyNavRoleVisibility(currentAdmin);
+
+        // 1-2. Phase F5: 공개 승인 변경은 owner 만 허용
+        canApprovePublic = canChangePublicApproval(currentAdmin);
 
         // Viewer cannot create or edit
         if (currentAdmin.role === 'viewer') {
@@ -94,7 +99,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             isFormReady = true;
         }
 
-        // 4. Reveal UI
+        // 4. 공개 승인(publicApproved) 권한별 UI 상태 반영
+        applyPublicApprovalPermission();
+
+        // 5. Reveal UI
         if (loadingOverlay) loadingOverlay.classList.add('is-hidden');
         if (adminShell) adminShell.classList.remove('is-hidden');
 
@@ -126,6 +134,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             const status = document.getElementById('caseStatus')?.value;
             const isFeatured = document.getElementById('isFeatured')?.checked || false;
             const sortOrder = parseInt(document.getElementById('sortOrder')?.value || '0', 10);
+            // Phase F5: owner 만 publicApproved 를 변경할 수 있다 (그 외 역할은 기존 값 유지/신규는 false)
+            const publicApprovedInput = document.getElementById('publicApproved')?.checked || false;
+            const publicApproved = canApprovePublic
+                ? publicApprovedInput
+                : (isEditMode ? Boolean(existingCase?.publicApproved) : false);
 
             // Multiline string to array
             const workPoints = parseLines(document.getElementById('workPoints')?.value);
@@ -187,6 +200,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                     isFeatured,
                     sortOrder
                 };
+
+                // Phase F5: owner 가 공개 승인을 변경한 경우에만 payload 에 포함
+                // (editor 는 publicApproved 를 전달하지 않아 기존 값이 보존된다)
+                if (canApprovePublic) {
+                    caseData.publicApproved = publicApproved;
+                }
 
                 // Phase F4: 현장 사진 메타데이터 + imageStatus(ready/deferred)
                 if (mediaUploader) {
@@ -283,6 +302,39 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         if (metaUpdatedAt) {
             metaUpdatedAt.textContent = data.updatedAt?.toDate ? data.updatedAt.toDate().toLocaleString('ko-KR') : '-';
+        }
+
+        // Phase F5: 공개 승인(publicApproved) 상태 표시
+        const chkApproved = document.getElementById('publicApproved');
+        if (chkApproved) chkApproved.checked = Boolean(data.publicApproved);
+    }
+
+    /**
+     * Phase F5: 공개 승인 토글 권한별 UI 제한
+     * - owner: 편집 가능
+     * - editor: 기존 값 표시만 가능한 읽기 전용(비활성)
+     */
+    function applyPublicApprovalPermission() {
+        const chkApproved = document.getElementById('publicApproved');
+        const helpEl = document.getElementById('publicApprovedHelp');
+        const labelEl = document.getElementById('publicApprovedLabel');
+
+        if (!chkApproved) return;
+
+        if (canApprovePublic) {
+            chkApproved.disabled = false;
+            chkApproved.removeAttribute('aria-disabled');
+            if (labelEl) labelEl.classList.remove('is-readonly');
+            if (helpEl) {
+                helpEl.textContent = '게시 상태가 "공개(published)"이면서 공개 승인이 켜진 사례만 웹사이트 /cases/ 에 노출됩니다. 공개 승인은 최고관리자(owner)만 변경할 수 있습니다.';
+            }
+        } else {
+            chkApproved.disabled = true;
+            chkApproved.setAttribute('aria-disabled', 'true');
+            if (labelEl) labelEl.classList.add('is-readonly');
+            if (helpEl) {
+                helpEl.textContent = '공개 승인 변경은 최고관리자(owner)만 할 수 있습니다. 현재 승인 상태는 읽기 전용으로 표시되며 저장해도 그대로 유지됩니다.';
+            }
         }
     }
 

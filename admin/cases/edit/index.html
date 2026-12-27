@@ -82,7 +82,7 @@
                     <div class="admin-privacy-icon">⚠️</div>
                     <div class="admin-privacy-text">
                         <strong>개인정보 및 영업정보 보호 안내</strong>
-                        <p>작업사례에는 고객 실명, 전화번호, 상세주소, 동·호수, 차량번호, 출입 비밀번호, 가족사진, 계약서, 영수증, 매출자료 등 개인정보와 영업정보를 입력하지 마세요. 지역은 시·군·구 수준으로만 입력하고, 실제 공개 여부는 F5 공개 연동 단계에서 별도 검수합니다.</p>
+                        <p>작업사례에는 고객 실명, 전화번호, 상세주소, 동·호수, 차량번호, 출입 비밀번호, 가족사진, 계약서, 영수증, 매출자료 등 개인정보와 영업정보를 입력하지 마세요. 지역은 시·군·구 수준으로만 입력하고, 실제 공개 여부는 최고관리자(owner)의 공개 승인(publicApproved) 후에만 반영됩니다.</p>
                     </div>
                 </div>
 
@@ -305,10 +305,19 @@
                             </div>
 
                             <div class="form-group">
-                                <label class="checkbox-label">
+                                <label class="checkbox-label" for="isFeatured">
                                     <input type="checkbox" id="isFeatured">
                                     <span>대표 작업사례로 지정 (isFeatured)</span>
                                 </label>
+                            </div>
+
+                            <!-- Phase F5: 공개 승인 이중 게이트 (owner 전용 토글) -->
+                            <div class="form-group admin-approval-group">
+                                <label class="checkbox-label" for="publicApproved" id="publicApprovedLabel">
+                                    <input type="checkbox" id="publicApproved">
+                                    <span>공개 승인 (publicApproved) — 웹사이트 /cases/ 노출 최종 승인</span>
+                                </label>
+                                <small class="form-help" id="publicApprovedHelp">게시 상태가 "공개(published)"이면서 공개 승인이 켜진 사례만 웹사이트 /cases/ 에 노출됩니다. 공개 승인은 최고관리자(owner)만 변경할 수 있습니다.</small>
                             </div>
 
                             <div class="admin-meta-info">

@@ -55,6 +55,17 @@ export function generateCaseId() {
 }
 
 /**
+ * 공개 승인(publicApproved) 변경 권한 확인 (Phase F5)
+ * - publicApproved 는 owner(최고관리자)만 변경할 수 있다.
+ * - editor / viewer 는 읽기 전용이며, 서버(firestore.rules)에서도 동일하게 차단된다.
+ * @param {Object} adminUser
+ * @returns {boolean}
+ */
+export function canChangePublicApproval(adminUser) {
+  return Boolean(adminUser) && adminUser.role === "owner";
+}
+
+/**
  * 이미지 메타데이터 정규화: { url, path, alt, caption }
  * @param {any} item
  * @returns {{url:string,path:string,alt:string,caption:string}|null}
@@ -238,8 +249,8 @@ export async function createCase(caseData, adminUser) {
     afterImages: imagePayload.afterImages,
     galleryImages: imagePayload.galleryImages,
 
-    // Public front integration deferred to F5
-    publicApproved: false,
+    // Phase F5: 공개 승인 이중 게이트 — owner 만 true 설정 가능, editor 는 항상 false 로 생성
+    publicApproved: canChangePublicApproval(adminUser) && caseData.publicApproved === true,
 
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
@@ -303,12 +314,37 @@ export async function updateCase(caseId, caseData, adminUser) {
     payload.galleryImages = imagePayload.galleryImages;
   }
 
+  // Phase F5: 공개 승인 변경은 owner 가 boolean 을 명시적으로 전달한 경우에만 반영
+  // (editor 가 저장해도 publicApproved 는 payload 에 포함되지 않아 기존 값이 보존된다)
+  if (canChangePublicApproval(adminUser) && typeof caseData.publicApproved === "boolean") {
+    payload.publicApproved = caseData.publicApproved;
+  }
+
   // If status becomes published and previously had no publishedAt, set it
   if (caseData.status === "published" && !caseData.publishedAt) {
     payload.publishedAt = serverTimestamp();
   }
 
   await updateDoc(docRef, payload);
+}
+
+/**
+ * 공개 승인(publicApproved) 토글 — owner 전용 (Phase F5)
+ * @param {string} caseId
+ * @param {boolean} approved
+ * @param {Object} adminUser
+ * @returns {Promise<void>}
+ */
+export async function setPublicApproval(caseId, approved, adminUser) {
+  if (!canChangePublicApproval(adminUser)) {
+    throw new Error("공개 승인은 owner(최고관리자)만 변경할 수 있습니다.");
+  }
+  const docRef = doc(db, CASES_COLLECTION, caseId);
+  await updateDoc(docRef, {
+    publicApproved: approved === true,
+    updatedAt: serverTimestamp(),
+    updatedBy: adminUser.uid
+  });
 }
 
 /**

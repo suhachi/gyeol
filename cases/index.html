@@ -28,7 +28,7 @@
     }
     </script>
 </head>
-<body>
+<body data-cases-page="list">
     <header class="header">
         <div class="container header-content">
             <a href="/" class="logo">청소전문가의모임 -결-</a>
@@ -42,7 +42,7 @@
             </nav>
         </div>
     </header>
-    
+
     <main>
         <section class="subpage-hero">
             <div class="container subpage-hero-grid">
@@ -60,87 +60,54 @@
 
         <section class="subpage-section">
             <div class="container">
-                <div class="case-grid">
-                    <!-- Case 1 -->
-                    <div class="case-card">
-                        <div class="case-visual residential">
-                            <span>🏠</span>
-                            <strong>부산 해운대구 입주청소</strong>
-                        </div>
-                        <div class="case-content">
-                            <div class="case-meta">
-                                <span>주거공간</span>
-                                <span>신축 아파트</span>
-                            </div>
-                            <h3>공사 분진 특화 케어</h3>
-                            <ul class="check-list-v6">
-                                <li><strong>작업 기준:</strong> 천장 몰딩 도배풀 완전 제거</li>
-                                <li><strong>해결 포인트:</strong> 수납장 전체 탈거 후 톱밥 가루 흡입</li>
-                                <li><strong>검수 완료:</strong> 맨발로 다닐 수 있는 쾌적한 바닥 마감</li>
-                            </ul>
-                        </div>
+                <!-- Phase F5: 서비스 유형별 · 지역별 필터 탭 (승인된 사례 로드 후 표시) -->
+                <div class="cases-filter-panel is-hidden" id="casesFilterPanel">
+                    <div class="cases-filter-group">
+                        <span class="cases-filter-label">서비스 유형</span>
+                        <div class="cases-filter-tabs" id="casesServiceFilter" role="group" aria-label="서비스 유형 필터"></div>
                     </div>
-
-                    <!-- Case 2 -->
-                    <div class="case-card">
-                        <div class="case-visual commercial">
-                            <span>🏪</span>
-                            <strong>김해 식당 주방 대청소</strong>
-                        </div>
-                        <div class="case-content">
-                            <div class="case-meta">
-                                <span>상업시설</span>
-                                <span>음식점 오픈 전</span>
-                            </div>
-                            <h3>찌든 기름때 스케일링</h3>
-                            <ul class="check-list-v6">
-                                <li><strong>작업 기준:</strong> 특수 약품 처리 전 사전 테스트 진행</li>
-                                <li><strong>해결 포인트:</strong> 대형 닥트망 탈거 세척 및 튀김기 주변 복원</li>
-                                <li><strong>검수 완료:</strong> 식약처 위생 점검 대비 수준 확보</li>
-                            </ul>
-                        </div>
+                    <div class="cases-filter-group">
+                        <span class="cases-filter-label">지역</span>
+                        <div class="cases-filter-tabs" id="casesRegionFilter" role="group" aria-label="지역 필터"></div>
                     </div>
+                    <p class="cases-result-count" id="casesResultCount" aria-live="polite"></p>
+                </div>
 
-                    <!-- Case 3 -->
-                    <div class="case-card">
-                        <div class="case-visual office">
-                            <span>🏢</span>
-                            <strong>양산 지식산업센터 준공청소</strong>
-                        </div>
-                        <div class="case-content">
-                            <div class="case-meta">
-                                <span>공사현장</span>
-                                <span>사무실 입주 전</span>
-                            </div>
-                            <h3>시멘트 잔재 및 분진  제거</h3>
-                            <ul class="check-list-v6">
-                                <li><strong>작업 기준:</strong> 마감재 손상 없는 백화현상 완화</li>
-                                <li><strong>해결 포인트:</strong> 바닥 기계 세척 후 프리미엄 왁스 2코팅</li>
-                                <li><strong>검수 완료:</strong> 유리 파티션 지문 제로 상태 확인</li>
-                            </ul>
-                        </div>
-                    </div>
+                <!-- 공개 승인된 작업사례 목록 (로딩 중에는 스켈레톤이 렌더링됨) -->
+                <div class="case-grid" id="publicCasesList" aria-live="polite" aria-busy="true"></div>
 
-                    <!-- Case 4 -->
-                    <div class="case-card">
-                        <div class="case-visual window">
-                            <span>🪟</span>
-                            <strong>부산 1층 통유리창 외창청소</strong>
-                        </div>
-                        <div class="case-content">
-                            <div class="case-meta">
-                                <span>특수청소</span>
-                                <span>카페 쇼윈도</span>
-                            </div>
-                            <h3>매연 물때 스크래퍼 정밀 세척</h3>
-                            <ul class="check-list-v6">
-                                <li><strong>작업 기준:</strong> 안전 수칙 준수 및 주변 보양 작업</li>
-                                <li><strong>해결 포인트:</strong> 유리 표면 산성비 얼룩 및 오래된 테이프 자국 제거</li>
-                                <li><strong>검수 완료:</strong> 탁 트인 투명도 확보 및 얼룩 무잔여 확인</li>
-                            </ul>
-                        </div>
+                <!-- 빈 상태 -->
+                <div class="cases-state is-hidden" id="casesEmptyState">
+                    <span class="cases-state-icon" aria-hidden="true">📭</span>
+                    <h3 id="casesEmptyTitle">아직 공개된 작업사례가 준비 중입니다.</h3>
+                    <p id="casesEmptyDesc">현장 작업 기록을 정리해 순차적으로 공개하고 있습니다. 사진으로 바로 견적을 문의하실 수도 있습니다.</p>
+                    <div class="cases-state-actions">
+                        <button type="button" class="btn btn-outline" id="casesResetFilterBtn">전체 사례 보기</button>
                     </div>
                 </div>
+
+                <!-- 조회 오류 폴백 -->
+                <div class="cases-state is-hidden" id="casesErrorState" role="alert">
+                    <span class="cases-state-icon" aria-hidden="true">⚠️</span>
+                    <h3 id="casesErrorTitle">작업사례를 불러오지 못했습니다.</h3>
+                    <p id="casesErrorMessage">네트워크 상태를 확인한 뒤 다시 시도해 주세요.</p>
+                    <div class="cases-state-actions">
+                        <button type="button" class="btn btn-primary" id="casesRetryBtn">다시 불러오기</button>
+                        <a href="/kakao" class="btn btn-outline">카카오톡 사진견적</a>
+                    </div>
+                </div>
+
+                <noscript>
+                    <div class="cases-state">
+                        <span class="cases-state-icon" aria-hidden="true">📸</span>
+                        <h3>작업사례 목록을 보려면 JavaScript를 허용해 주세요.</h3>
+                        <p>사진으로 견적을 문의하시려면 카카오톡 또는 전화로 연락해 주세요.</p>
+                        <div class="cases-state-actions">
+                            <a href="/kakao" class="btn btn-primary">카카오톡 사진견적</a>
+                            <a href="tel:01098806415" class="btn btn-outline">전화 상담</a>
+                        </div>
+                    </div>
+                </noscript>
 
                 <div class="cta-band">
                     <h3>비슷한 공간의 견적이 궁금하신가요?</h3>
@@ -153,7 +120,7 @@
         </section>
     </main>
 
-        <footer>
+    <footer>
         <div class="container text-center">
             <p><strong>청소전문가의모임 -결-</strong></p>
             <p>대표번호: <a href="tel:01098806415">010-9880-6415</a> | <a href="/kakao">카카오톡 문의</a></p>
@@ -167,5 +134,6 @@
         <a href="tel:01098806415" class="cta-call">전화 상담</a>
     </div>
     <script src="../assets/js/main.js" defer></script>
+    <script type="module" src="../assets/js/cases-public.js"></script>
 </body>
 </html>
