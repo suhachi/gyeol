@@ -1,29 +1,30 @@
-# 결 공식 홈페이지 프로토타입 (`prototype/`)
+# 결 공식 홈페이지 멀티페이지 프로토타입 (`prototype/`)
 
-- 작성일: 2026-12-27
-- 목적: ChatGPT 홈페이지 채팅방 방향(`handoffs/🔍-chatgpt-홈페이지-채팅방-방향-확인/홈페이지-방향-요약.md`)과 Phase 0 진단(`docs/PHASE0_DIAGNOSIS.md`)을 바탕으로, 대표님이 화면을 직접 보고 판단·수정 지시를 내릴 수 있도록 만든 **정적 HTML/CSS/Vanilla JS 프로토타입**입니다.
+- 작성일: 2026-12-27 (멀티페이지 확장)
+- 목적: 대표님이 화면을 직접 보고 판단·수정 지시를 내릴 수 있도록 만든 **정적 HTML/CSS/Vanilla JS 멀티페이지 프로토타입**입니다.
 - 미리보기 배포 주소: `https://gyeol-cleaning.netlify.app/home-preview/` (`noindex, nofollow`)
 - 기술: HTML5 · CSS3 · Vanilla JS. 빌드 도구 없음, Firebase SDK 없음, 외부 CDN 없음.
 - 인라인 `style=""` 없음. (비포·애프터 슬라이더 위치는 JS가 `--pos` 변수로 제어)
 
-## 구성
+## 페이지 구성 (상단 네비게이션 메뉴로 이동)
 
-| 파일 | 내용 |
-|---|---|
-| `index.html` | 메인 프로토타입 (히어로 · 4대 원칙 · 서비스/작업범위 선택형 패널 · 실제 사진 비포·애프터 · 진행 절차 · 상담 전환 · FAQ · 공식 푸터 · 모바일 하단 고정 CTA) |
-| `css/style.css` | 아이보리(`#F8F6F1`) · 딥그린(`#1B3B2B`) · 민트(`#3EB489` / `#2E8B6E`) · 둥근 카드 · 모바일 퍼스트 반응형 |
-| `js/main.js` | 모바일 메뉴 토글 · 탭 패널 전환(키보드 화살표 지원) · 비포·애프터 슬라이더 · 사진 라이트박스 |
-| `images/` | `work/landing-page/images/`에서 복사한 **실제 결 작업 현장 사진**만 수록 (스톡·AI 생성 이미지 0장) |
+| 메뉴 | 경로 | 내용 |
+|---|---|---|
+| 홈 | `index.html` | 히어로 · 4대 원칙 · 핵심 5대 서비스 요약(서비스 페이지 링크) · 최신 현장 사진첩 미리보기 4컷(사진첩 링크) · 최신 공지사항 3건(공지 링크) · 상담 전환 안내 · 공식 푸터 · 모바일 하단 고정 CTA |
+| 서비스·작업범위 | `services/index.html` | 5개 서비스 인터랙티브 작업범위 선택형 패널(기본 포함 / 조건부·별도 협의 / 제외·보류) · 투명 견적 절차 5단계 · FAQ · 상담 CTA |
+| 현장 사진첩 | `gallery/index.html` | 필터 탭(전체 / 상업·사무 / 준공·인테리어 / 주방·후드 / 바닥 왁스) · 사진첩 그리드 17건 · 클릭 시 비포/애프터 비교 슬라이더 + 작업내용 상세 시트 · **“+ 작업사진 등록하기”** 패널 |
+| 공지사항 | `notice/index.html` | 공지 목록(고정 배지·번호·날짜·조회수·제목) · 클릭 시 본문 상세 · **“+ 공지글 작성하기”** 패널 · 샘플 공지 3건 |
+| 고객 게시판 | `board/index.html` | 카테고리(견적문의 / 작업범위 질문 / 일정문의) 필터 · 답변 완료/대기 배지 · **“문의글 남기기”** 패널 · 카카오톡 사진견적·전화 바로 연결 |
 
-## 작업범위 선택형 패널 (5개 서비스)
+## 미리보기 임시저장 (localStorage)
 
-1. 상업·사무공간 대청소
-2. 준공·인테리어 후 청소
-3. 카페·음식점 (주방·후드)
-4. 바닥 기계세척·왁스코팅
-5. 입주·이사청소 (기본)
-
-각 패널은 **기본 포함 범위 / 조건부·별도 협의 / 제외·보류 / 고객 사전 준비**로 나뉘며, 범위 문구는 `main` 브랜치의 서비스 상세 페이지(`services/*/index.html`)와 랜딩페이지 문구(`work/landing-page/copy.md`)를 기준으로 정리했습니다.
+- 사진첩 “+ 작업사진 등록하기”: 현장명·지역·업종·작업내용 + 비포/애프터 `<input type="file" accept="image/*" multiple>` 선택 → 즉시 목록에 새 카드 추가.
+  - 사진은 브라우저에서 최대 1100px JPEG로 줄여 저장(용량 보호). 비포·애프터 둘 다 있으면 비교 슬라이더, 한쪽만 있으면 단일 사진.
+  - 저장 키: `gyeol-preview-gallery-v1`. 카드·상세에 **“미리보기 임시저장 — 백엔드(F4) 연결 시 영구 반영”** 배지 표시.
+- 공지사항 “+ 공지글 작성하기”: 제목·내용·고정 공지 여부 → 목록 맨 위에 추가. 저장 키: `gyeol-preview-notices-v1`.
+- 고객 게시판 “문의글 남기기”: 카테고리·제목·내용 → 목록 맨 위에 “답변 대기”로 추가. 저장 키: `gyeol-preview-board-v1`.
+- **등록한 내용은 서버로 전송되지 않고 이 브라우저에만 저장됩니다.** 각 페이지 상단에 안내 배지와 “미리보기 임시저장 항목 전체 삭제” 버튼이 있습니다.
+- 고객 게시판의 초기 문의·답변 4건은 화면 구성을 위한 **예시**이며 실제 고객 후기가 아닙니다(목록·상세에 “고객 문의 예시” 표기).
 
 ## 공식 사업 정보 (오류 금지)
 
@@ -38,22 +39,18 @@
 
 | 파일 | 출처 | 내용 |
 |---|---|---|
-| `images/hero-main.webp` | `work/landing-page/images/hero-main.webp` | 부산 사무실 · 바닥 왁스코팅 완료 (원본 20261126_113637) |
+| `images/hero-main.webp` | `work/landing-page/images/hero-main.webp` | 부산 사무실 · 바닥 왁스코팅 완료 |
 | `images/brand/logo.webp` · `favicon.png` | `work/landing-page/images/brand/` | 결 로고 · 파비콘 |
-| `images/services/service-01-office.webp` | 랜딩 서비스 01 | 부산 해운대 사무실 책상·카페트 대청소 완료 |
-| `images/services/service-02-construction.webp` | 랜딩 서비스 02 | 백화점 팝업매장 인테리어 후 매장 내부 청소 완료 |
-| `images/services/service-03-floor-wax.webp` | 랜딩 서비스 03 | 부산 남구 사무실 유리 파티션 공간 바닥 왁스코팅 완료 |
-| `images/services/service-05-hood.webp` | 랜딩 서비스 05 | 양산 물금읍 식당 주방 후드 내부 청소 완료 |
-| `images/services/service-06-movein.webp` | 랜딩 서비스 06 | 부산 남산동 거실 마루 청소 완료 |
-| `images/compare/cmp-01~05-before/after.webp` | 랜딩 전·후 비교 5쌍 | 부산 녹산동 공단 구내식당 · 빈 사무실 · 음식점 주방 후드 · 공장 컨테이너 사무실 · 백화점 매장 rough side |
-| `images/cases/case-02,07,09,13,14,17.webp` | 랜딩 실제 완료 사례(`cases.json`) | 사무실 · 음식점 홀 · 간택기 분해 · 카페·매장 · 유흥·라운지 · 신세계 센텀시티 팝업매장 |
+| `images/services/service-01~03,05,06.webp` | 랜딩 서비스 이미지 | 사무실 대청소 · 준공 후 청소 · 바닥 왁스코팅 · 주방 후드 · 입주청소 |
+| `images/compare/cmp-01~05-before/after.webp` | 랜딩 전·후 비교 5쌍 | 녹산동 공단 구내식당 · 빈 사무실 · 음식점 주방 후드 · 공장 컨테이너 사무실 · 백화점 매장 rough side |
+| `images/cases/case-01,02,03,04,05,07,09,10,13,14,16,17.webp` | 랜딩 실제 완료 사례(`cases.json`) | 사무실 · 화장실 · 음식점 홀·간택기·선반 · 매장 바닥 · 카페 · 라운지 · 백화점 팝업매장 |
 
 ## 로컬 미리보기
 
 ```bash
 cd prototype
 python3 -m http.server 8080
-# http://localhost:8080/
+# http://localhost:8080/  (services/ gallery/ notice/ board/ 도 함께 이동)
 ```
 
 ## 배포 메모
