@@ -176,6 +176,107 @@
                             </div>
                         </div>
 
+                        <!-- 현장 사진 업로드 섹션 (Phase F4) -->
+                        <div class="admin-form-section" id="caseMediaSection">
+                            <h3>현장 사진 (커버 · Before · After · 갤러리)</h3>
+
+                            <!-- 개인정보 검수 체크리스트 (5개 항목 모두 체크해야 업로드 버튼 활성화) -->
+                            <div class="admin-media-consent" id="mediaPrivacyChecklist">
+                                <div class="admin-media-consent-head">
+                                    <strong>업로드 전 개인정보 검수 체크리스트 (필수)</strong>
+                                    <p>사진에 아래 정보가 보이면 먼저 [가리기]로 모자이크 처리하거나 다른 사진을 선택하세요. 5개 항목을 모두 확인해야 업로드 버튼이 활성화됩니다.</p>
+                                </div>
+                                <div class="admin-media-consent-list">
+                                    <label class="admin-media-consent-item">
+                                        <input type="checkbox" id="privacyCheckVehicle" class="admin-media-consent-check">
+                                        <span>차량번호(번호판)가 보이지 않습니다.</span>
+                                    </label>
+                                    <label class="admin-media-consent-item">
+                                        <input type="checkbox" id="privacyCheckUnit" class="admin-media-consent-check">
+                                        <span>동·호수 등 상세 주소가 보이지 않습니다.</span>
+                                    </label>
+                                    <label class="admin-media-consent-item">
+                                        <input type="checkbox" id="privacyCheckFace" class="admin-media-consent-check">
+                                        <span>사람 얼굴(가족사진 포함)이 보이지 않습니다.</span>
+                                    </label>
+                                    <label class="admin-media-consent-item">
+                                        <input type="checkbox" id="privacyCheckLock" class="admin-media-consent-check">
+                                        <span>도어락·출입 비밀번호가 보이지 않습니다.</span>
+                                    </label>
+                                    <label class="admin-media-consent-item">
+                                        <input type="checkbox" id="privacyCheckContract" class="admin-media-consent-check">
+                                        <span>계약서·영수증 등 문서가 보이지 않습니다.</span>
+                                    </label>
+                                </div>
+                                <p class="admin-media-consent-status" id="mediaConsentStatus">확인 0/5 — 5개 항목을 모두 체크해야 업로드 버튼이 활성화됩니다.</p>
+                            </div>
+
+                            <!-- 4개 슬롯: 대표 1장 / Before N장 / After N장 / 갤러리 N장 -->
+                            <div class="admin-media-slots">
+                                <div class="admin-media-slot">
+                                    <div class="admin-media-slot-head">
+                                        <div>
+                                            <h4>대표 이미지 (커버) <span class="admin-media-slot-count" id="coverCount">0 / 1</span></h4>
+                                            <p class="form-help">목록·카드 대표로 쓰일 사진 1장. 최대 가로 1920px · WebP(품질 0.8)로 자동 변환되며 EXIF(GPS) 정보는 제거됩니다.</p>
+                                        </div>
+                                        <div class="admin-media-slot-controls">
+                                            <input type="file" id="coverFileInput" class="admin-media-file-input is-hidden" accept="image/jpeg,image/png,image/webp" disabled>
+                                            <button type="button" id="coverUploadBtn" class="admin-upload-btn" disabled>+ 사진 선택</button>
+                                        </div>
+                                    </div>
+                                    <div class="admin-image-grid" id="coverImageList"></div>
+                                    <p class="admin-media-empty" id="coverEmpty">등록된 대표 이미지가 없습니다.</p>
+                                </div>
+
+                                <div class="admin-media-slot">
+                                    <div class="admin-media-slot-head">
+                                        <div>
+                                            <h4>작업 전 (Before) <span class="admin-media-slot-count" id="beforeCount">0장</span></h4>
+                                            <p class="form-help">작업 전 현장 상태 사진. 여러 장을 한 번에 선택할 수 있습니다.</p>
+                                        </div>
+                                        <div class="admin-media-slot-controls">
+                                            <input type="file" id="beforeFileInput" class="admin-media-file-input is-hidden" accept="image/jpeg,image/png,image/webp" multiple disabled>
+                                            <button type="button" id="beforeUploadBtn" class="admin-upload-btn" disabled>+ 사진 선택</button>
+                                        </div>
+                                    </div>
+                                    <div class="admin-image-grid" id="beforeImageList"></div>
+                                    <p class="admin-media-empty" id="beforeEmpty">등록된 작업 전 사진이 없습니다.</p>
+                                </div>
+
+                                <div class="admin-media-slot">
+                                    <div class="admin-media-slot-head">
+                                        <div>
+                                            <h4>작업 후 (After) <span class="admin-media-slot-count" id="afterCount">0장</span></h4>
+                                            <p class="form-help">작업 후 완성 상태 사진. 여러 장을 한 번에 선택할 수 있습니다.</p>
+                                        </div>
+                                        <div class="admin-media-slot-controls">
+                                            <input type="file" id="afterFileInput" class="admin-media-file-input is-hidden" accept="image/jpeg,image/png,image/webp" multiple disabled>
+                                            <button type="button" id="afterUploadBtn" class="admin-upload-btn" disabled>+ 사진 선택</button>
+                                        </div>
+                                    </div>
+                                    <div class="admin-image-grid" id="afterImageList"></div>
+                                    <p class="admin-media-empty" id="afterEmpty">등록된 작업 후 사진이 없습니다.</p>
+                                </div>
+
+                                <div class="admin-media-slot">
+                                    <div class="admin-media-slot-head">
+                                        <div>
+                                            <h4>추가 현장 사진 (갤러리) <span class="admin-media-slot-count" id="galleryCount">0장</span></h4>
+                                            <p class="form-help">Before/After 외에 함께 보여 줄 현장 사진. 여러 장을 한 번에 선택할 수 있습니다.</p>
+                                        </div>
+                                        <div class="admin-media-slot-controls">
+                                            <input type="file" id="galleryFileInput" class="admin-media-file-input is-hidden" accept="image/jpeg,image/png,image/webp" multiple disabled>
+                                            <button type="button" id="galleryUploadBtn" class="admin-upload-btn" disabled>+ 사진 선택</button>
+                                        </div>
+                                    </div>
+                                    <div class="admin-image-grid" id="galleryImageList"></div>
+                                    <p class="admin-media-empty" id="galleryEmpty">등록된 추가 현장 사진이 없습니다.</p>
+                                </div>
+                            </div>
+
+                            <p class="form-help">사진은 선택 즉시 압축·업로드되며, 삭제하면 Storage 파일도 함께 삭제됩니다. 저장 시 사진이 1장 이상이면 imageStatus가 "ready", 없으면 "deferred"로 기록됩니다.</p>
+                        </div>
+
                         <!-- 공개 및 상태 설정 섹션 -->
                         <div class="admin-form-section">
                             <h3>상태 및 노출 설정</h3>
@@ -204,11 +305,6 @@
                                 </label>
                             </div>
 
-                            <!-- Image Notice (Deferred to F4) -->
-                            <div class="admin-deferred-box">
-                                <strong>📷 사진 및 미디어 등록 안내</strong>
-                                <p>현장 Before/After 사진 업로드 기능은 F4 단계(Storage 보안 규칙 및 메타데이터/개인정보 필터링 시스템)에서 연결됩니다. 현재 단계에서는 사진 없이 텍스트 구조만 등록됩니다.</p>
-                            </div>
                         </div>
 
                         <!-- 에러 및 알림 메시지 -->

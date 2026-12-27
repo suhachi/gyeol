@@ -4,8 +4,10 @@ import {
     updateCase,
     getCaseById,
     isValidSlug,
-    checkSlugExists
+    checkSlugExists,
+    generateCaseId
 } from './cases-service.js';
+import { initCasesMediaUploader } from './cases-media.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
     const loadingOverlay = document.getElementById('loadingOverlay');
@@ -26,6 +28,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     let editCaseId = null;
     let existingCase = null;
     let isFormReady = false;
+    let isEditMode = false;
+    let caseDocId = null;        // Storage 경로 cases/{caseId}/... 와 일치시킬 문서 ID
+    let mediaUploader = null;    // Phase F4 현장 사진 업로더
 
     try {
         // 1. Authenticate & verify permission
@@ -57,6 +62,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         // (id 파라미터 유무만으로 판별하면 /admin/cases/edit/ 무id 접근이 등록 모드로 흘러가는 문제가 생김)
         const urlParams = new URLSearchParams(window.location.search);
         const isEditPage = /\/admin\/cases\/edit\/?$/i.test(window.location.pathname) || Boolean(caseNotFoundState);
+        isEditMode = isEditPage;
 
         if (isEditPage) {
             editCaseId = urlParams.get('id');
@@ -73,12 +79,18 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (!existingCase) {
                     showNotFoundState();
                 } else {
+                    caseDocId = editCaseId;
                     populateForm(existingCase);
+                    // Phase F4: 현장 사진 업로더 초기화 (기존 이미지 복원)
+                    mediaUploader = initCasesMediaUploader({ caseId: caseDocId, existingCase });
                     isFormReady = true;
                 }
             }
         } else {
             // Create Mode (/admin/cases/new/)
+            // 사진을 먼저 업로드할 수 있도록 문서 ID를 미리 생성해 Storage 경로와 일치시킴
+            caseDocId = generateCaseId();
+            mediaUploader = initCasesMediaUploader({ caseId: caseDocId, existingCase: null });
             isFormReady = true;
         }
 
@@ -134,6 +146,15 @@ document.addEventListener('DOMContentLoaded', async () => {
                 return;
             }
 
+            // 2-1. Phase F4: 사진 압축/업로드가 진행 중이거나 실패한 항목이 있으면 저장 차단
+            if (mediaUploader) {
+                const mediaBlockReason = mediaUploader.getBlockingReason();
+                if (mediaBlockReason) {
+                    showAlert(mediaBlockReason);
+                    return;
+                }
+            }
+
             // 3. Slug duplicate check
             btnSubmitCase.disabled = true;
             btnSubmitCase.textContent = '검증 중...';
@@ -167,17 +188,25 @@ document.addEventListener('DOMContentLoaded', async () => {
                     sortOrder
                 };
 
-                if (editCaseId) {
+                // Phase F4: 현장 사진 메타데이터 + imageStatus(ready/deferred)
+                if (mediaUploader) {
+                    Object.assign(caseData, mediaUploader.getPayload());
+                }
+
+                if (isEditMode && editCaseId) {
                     // T0-3: 기존 publishedAt 보존 — 이미 발행된 글을 수정할 때 발행일이 현재 시각으로 덮어쓰이지 않도록 전달
                     // (cases-service.js updateCase: status가 published이고 publishedAt이 없을 때만 serverTimestamp() 설정)
                     caseData.publishedAt = existingCase?.publishedAt || null;
 
                     // Update
                     await updateCase(editCaseId, caseData, currentAdmin);
+                    await flushMediaPendingDeletes();
                     alert('작업사례가 성공적으로 수정되었습니다.');
                 } else {
-                    // Create
+                    // Create — 사진 업로드 경로(cases/{caseId}/...)와 문서 ID 일치
+                    caseData.caseId = caseDocId;
                     await createCase(caseData, currentAdmin);
+                    await flushMediaPendingDeletes();
                     alert('새 작업사례가 등록되었습니다.');
                 }
 
@@ -190,6 +219,21 @@ document.addEventListener('DOMContentLoaded', async () => {
                 btnSubmitCase.textContent = editCaseId ? '변경사항 저장' : '작업사례 저장';
             }
         });
+    }
+
+    /**
+     * 저장 성공 후, 화면에서 제거된 기존 이미지의 Storage 객체를 삭제
+     */
+    async function flushMediaPendingDeletes() {
+        if (!mediaUploader) return;
+        try {
+            const result = await mediaUploader.flushPendingDeletes();
+            if (result && result.failed && result.failed.length > 0) {
+                console.warn('[Cases Form] 일부 삭제 대상 Storage 객체를 지우지 못했습니다:', result.failed);
+            }
+        } catch (err) {
+            console.warn('[Cases Form] flushPendingDeletes error:', err);
+        }
     }
 
     /**

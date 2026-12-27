@@ -1,0 +1,108 @@
+rules_version = '2';
+
+// ==========================================================================
+// 청소전문가의모임 -결- Firebase Storage 보안 규칙 (Phase F4)
+// --------------------------------------------------------------------------
+// - 권한 판단은 Firestore adminUsers/{request.auth.uid} 문서를 교차 서비스
+//   규칙(firestore.get / firestore.exists)으로 조회해 수행합니다.
+// - active == true 이며 role 이 'owner' | 'editor' 인 경우에만
+//   cases/{caseId}/{category}/{fileName} 업로드(create/update)·삭제 허용.
+// - 읽기는 viewer 이상(owner/editor/viewer)만 허용 (F5 공개 전환 전까지
+//   비로그인 접근은 전면 차단).
+// - 허용 MIME: image/jpeg, image/png, image/webp / 최대 10MB.
+// - 저장 경로 category: cover | before | after | gallery
+// ==========================================================================
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function adminDocPath() {
+      return /databases/(default)/documents/adminUsers/$(request.auth.uid);
+    }
+
+    function adminData() {
+      return firestore.get(adminDocPath()).data;
+    }
+
+    function isActiveAdmin() {
+      return signedIn()
+        && firestore.exists(adminDocPath())
+        && adminData().active == true;
+    }
+
+    function isOwner() {
+      return isActiveAdmin()
+        && adminData().role == 'owner';
+    }
+
+    function isEditor() {
+      return isActiveAdmin()
+        && adminData().role in ['owner', 'editor'];
+    }
+
+    function isViewer() {
+      return isActiveAdmin()
+        && adminData().role in ['owner', 'editor', 'viewer'];
+    }
+
+    function isValidCaseId(caseId) {
+      return caseId.matches('^[A-Za-z0-9_-]{1,128}$');
+    }
+
+    function isValidCategory(category) {
+      return category in ['cover', 'before', 'after', 'gallery'];
+    }
+
+    function isValidFileName(fileName) {
+      return fileName.matches('^[A-Za-z0-9._-]{1,120}$');
+    }
+
+    function isValidImageType() {
+      return request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    function isValidImageSize() {
+      return request.resource.size > 0
+        && request.resource.size <= 10 * 1024 * 1024;
+    }
+
+    // 사진 파일 경로: cases/{caseId}/{category}/{fileName}
+    match /cases/{caseId}/{category}/{fileName} {
+      // 단일 파일 다운로드(get): viewer 이상만 허용 (비로그인 차단)
+      allow get: if isViewer()
+        && isValidCaseId(caseId)
+        && isValidCategory(category)
+        && isValidFileName(fileName);
+
+      // 업로드(create/update): owner·editor 이며 이미지 MIME·10MB 이하만 허용
+      allow create, update: if isEditor()
+        && isValidCaseId(caseId)
+        && isValidCategory(category)
+        && isValidFileName(fileName)
+        && isValidImageType()
+        && isValidImageSize();
+
+      // 삭제: owner·editor 만 허용
+      allow delete: if isEditor()
+        && isValidCaseId(caseId)
+        && isValidCategory(category)
+        && isValidFileName(fileName);
+    }
+
+    // 목록 조회(list / listAll) — viewer 이상만 허용
+    // Cloud Storage Rules v2 에서 list 권한은 하위 파일 경로까지 덮는 wildcard 경로에
+    // 선언되어야 동작합니다. (미디어 관리 화면의 미연결(고아) 파일 점검용)
+    match /cases/{allPaths=**} {
+      allow list: if isViewer();
+    }
+
+    // 그 외 모든 경로 전면 차단 (default deny)
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

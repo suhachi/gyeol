@@ -1,4 +1,5 @@
 import { requireAdmin, logoutAdmin, applyNavRoleVisibility } from './admin-guard.js';
+import { initMediaManager } from './media-manager.js';
 
 const ROLE_META = {
     owner: {
@@ -29,9 +30,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     const adminDetailRoleBadge = document.getElementById('adminDetailRoleBadge');
     const adminDetailRoleDesc = document.getElementById('adminDetailRoleDesc');
 
+    let currentAdmin = null;
+    let mediaManager = null;
+
     try {
         // 1. Check admin authentication and role permissions
         const adminUser = await requireAdmin();
+        currentAdmin = adminUser;
 
         // 2. Populate admin details
         if (adminEmail) adminEmail.textContent = adminUser.email || '-';
@@ -56,35 +61,64 @@ document.addEventListener('DOMContentLoaded', async () => {
         // viewer: dashboard, cases (read-only)
         applyNavRoleVisibility(adminUser);
 
-        // 4. Setup placeholder tab navigation
-        const menuButtons = document.querySelectorAll('.admin-nav-item[data-target-view]');
-        const viewPanels = document.querySelectorAll('.admin-view-panel');
+        // 4. View tab navigation (RBAC 숨김 메뉴는 활성화하지 않음)
+        const menuButtons = Array.from(document.querySelectorAll('.admin-nav-item[data-target-view]'));
+        const viewPanels = Array.from(document.querySelectorAll('.admin-view-panel'));
         const viewTitle = document.getElementById('adminCurrentViewTitle');
+
+        function openMediaView() {
+            if (!currentAdmin) return;
+            if (!mediaManager) {
+                mediaManager = initMediaManager({ adminUser: currentAdmin });
+            }
+            mediaManager.refresh();
+        }
+
+        function activateView(btn, options = {}) {
+            if (!btn || btn.classList.contains('is-hidden')) return false;
+            const targetViewId = btn.getAttribute('data-target-view');
+            if (!targetViewId) return false;
+
+            menuButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            viewPanels.forEach(panel => {
+                panel.classList.toggle('is-hidden', panel.id !== targetViewId);
+            });
+
+            const menuLabel = btn.querySelector('.admin-nav-label')?.textContent || '대시보드';
+            if (viewTitle) viewTitle.textContent = menuLabel;
+
+            if (targetViewId === 'view-media') {
+                openMediaView();
+            }
+
+            if (!options.skipHash) {
+                const href = btn.getAttribute('href');
+                if (href && href.startsWith('#') && window.location.hash !== href) {
+                    try {
+                        window.history.replaceState(null, '', href);
+                    } catch (err) {
+                        // 일부 환경에서 replaceState 가 막혀도 탭 전환은 유지
+                    }
+                }
+            }
+            return true;
+        }
 
         menuButtons.forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
-                const targetViewId = btn.getAttribute('data-target-view');
-                const menuLabel = btn.querySelector('.admin-nav-label')?.textContent || '대시보드';
-
-                // update active state in nav
-                menuButtons.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-
-                // switch panels
-                viewPanels.forEach(panel => {
-                    if (panel.id === targetViewId) {
-                        panel.classList.remove('is-hidden');
-                    } else {
-                        panel.classList.add('is-hidden');
-                    }
-                });
-
-                if (viewTitle) {
-                    viewTitle.textContent = menuLabel;
-                }
+                activateView(btn);
             });
         });
+
+        // 외부 링크(/admin/#media 등) 해시 진입 시 해당 뷰 활성화
+        const initialHash = window.location.hash;
+        if (initialHash) {
+            const hashBtn = menuButtons.find(b => b.getAttribute('href') === initialHash);
+            if (hashBtn) activateView(hashBtn, { skipHash: true });
+        }
 
         // 5. Mobile sidebar toggle
         const sidebarToggle = document.getElementById('sidebarToggle');

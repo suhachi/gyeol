@@ -3,6 +3,7 @@ import {
   collection,
   addDoc,
   doc,
+  setDoc,
   getDoc,
   getDocs,
   updateDoc,
@@ -30,6 +31,98 @@ export const SERVICE_TYPE_MAP = {
   "screen-net": "방충망 교체",
   "high-contamination": "고오염·특수현장"
 };
+
+/**
+ * 현장 사진 슬롯 정의 (Phase F4)
+ * - category: Firebase Storage 경로 구분자 (cases/{caseId}/{category}/{fileName})
+ * - field: Firestore cases 문서 필드명
+ * - multiple: false 면 단일 객체(coverImage), true 면 배열(이미지 목록)
+ */
+export const MEDIA_SLOTS = [
+  { category: "cover", field: "coverImage", multiple: false, label: "대표 이미지 (커버)", shortLabel: "커버" },
+  { category: "before", field: "beforeImages", multiple: true, label: "작업 전 (Before)", shortLabel: "Before" },
+  { category: "after", field: "afterImages", multiple: true, label: "작업 후 (After)", shortLabel: "After" },
+  { category: "gallery", field: "galleryImages", multiple: true, label: "추가 현장 사진 (갤러리)", shortLabel: "갤러리" }
+];
+
+/**
+ * 새 작업사례 문서 ID 미리 생성 (Storage 경로와 Firestore 문서 ID 일치용)
+ * - 신규 등록 폼에서 사진을 먼저 업로드한 뒤 같은 ID로 문서를 생성하기 위해 사용
+ * @returns {string}
+ */
+export function generateCaseId() {
+  return doc(collection(db, CASES_COLLECTION)).id;
+}
+
+/**
+ * 이미지 메타데이터 정규화: { url, path, alt, caption }
+ * @param {any} item
+ * @returns {{url:string,path:string,alt:string,caption:string}|null}
+ */
+export function normalizeImageItem(item) {
+  if (!item || typeof item !== "object") return null;
+  const url = typeof item.url === "string" ? item.url.trim() : "";
+  const path = typeof item.path === "string" ? item.path.trim() : "";
+  if (!url || !path) return null;
+  return {
+    url,
+    path,
+    alt: typeof item.alt === "string" ? item.alt.trim() : "",
+    caption: typeof item.caption === "string" ? item.caption.trim() : ""
+  };
+}
+
+/**
+ * 이미지 배열 정규화
+ * @param {any} list
+ * @returns {Array<{url:string,path:string,alt:string,caption:string}>}
+ */
+export function normalizeImageList(list) {
+  if (!Array.isArray(list)) return [];
+  return list.map(normalizeImageItem).filter(Boolean);
+}
+
+/**
+ * 이미지 등록 여부에 따른 imageStatus 계산
+ * - 이미지가 1장 이상이면 "ready", 없으면 "deferred"
+ * @param {{coverImage?:any,beforeImages?:any[],afterImages?:any[],galleryImages?:any[]}} images
+ * @returns {"ready"|"deferred"}
+ */
+export function deriveImageStatus(images = {}) {
+  const coverImage = normalizeImageItem(images.coverImage);
+  const beforeImages = normalizeImageList(images.beforeImages);
+  const afterImages = normalizeImageList(images.afterImages);
+  const galleryImages = normalizeImageList(images.galleryImages);
+  const count = (coverImage ? 1 : 0) + beforeImages.length + afterImages.length + galleryImages.length;
+  return count > 0 ? "ready" : "deferred";
+}
+
+/**
+ * cases 문서에 저장할 이미지 필드 일괄 구성
+ * @param {any} caseData
+ */
+function buildImagePayload(caseData = {}) {
+  const coverImage = normalizeImageItem(caseData.coverImage);
+  const beforeImages = normalizeImageList(caseData.beforeImages);
+  const afterImages = normalizeImageList(caseData.afterImages);
+  const galleryImages = normalizeImageList(caseData.galleryImages);
+  const imageStatus = deriveImageStatus({ coverImage, beforeImages, afterImages, galleryImages });
+  return { imageStatus, coverImage, beforeImages, afterImages, galleryImages };
+}
+
+/**
+ * caseData 에 이미지 관련 필드가 포함되어 있는지 확인
+ * @param {any} caseData
+ */
+function hasImageFields(caseData = {}) {
+  return (
+    caseData.coverImage !== undefined ||
+    caseData.beforeImages !== undefined ||
+    caseData.afterImages !== undefined ||
+    caseData.galleryImages !== undefined ||
+    caseData.imageStatus !== undefined
+  );
+}
 
 /**
  * Slug Format Validation
@@ -116,6 +209,7 @@ export async function getCaseById(caseId) {
  */
 export async function createCase(caseData, adminUser) {
   const casesRef = collection(db, CASES_COLLECTION);
+  const imagePayload = buildImagePayload(caseData);
 
   const payload = {
     title: caseData.title.trim(),
@@ -137,12 +231,12 @@ export async function createCase(caseData, adminUser) {
     isFeatured: Boolean(caseData.isFeatured),
     sortOrder: Number(caseData.sortOrder) || 0,
 
-    // Image fields deferred to F4
-    imageStatus: "deferred",
-    coverImage: null,
-    beforeImages: [],
-    afterImages: [],
-    galleryImages: [],
+    // Phase F4: 현장 사진 메타데이터 ({ url, path, alt, caption }) · imageStatus(ready/deferred)
+    imageStatus: imagePayload.imageStatus,
+    coverImage: imagePayload.coverImage,
+    beforeImages: imagePayload.beforeImages,
+    afterImages: imagePayload.afterImages,
+    galleryImages: imagePayload.galleryImages,
 
     // Public front integration deferred to F5
     publicApproved: false,
@@ -153,6 +247,13 @@ export async function createCase(caseData, adminUser) {
     createdBy: adminUser.uid,
     updatedBy: adminUser.uid
   };
+
+  // 폼에서 미리 생성한 문서 ID가 있으면 그 ID로 생성 (Storage 경로 cases/{caseId}/... 와 일치)
+  const explicitCaseId = typeof caseData.caseId === "string" ? caseData.caseId.trim() : "";
+  if (explicitCaseId) {
+    await setDoc(doc(db, CASES_COLLECTION, explicitCaseId), payload);
+    return explicitCaseId;
+  }
 
   const docRef = await addDoc(casesRef, payload);
   return docRef.id;
@@ -192,6 +293,16 @@ export async function updateCase(caseId, caseData, adminUser) {
     updatedBy: adminUser.uid
   };
 
+  // Phase F4: 이미지 필드가 전달된 경우에만 갱신 (기존 호출 호환 유지)
+  if (hasImageFields(caseData)) {
+    const imagePayload = buildImagePayload(caseData);
+    payload.imageStatus = imagePayload.imageStatus;
+    payload.coverImage = imagePayload.coverImage;
+    payload.beforeImages = imagePayload.beforeImages;
+    payload.afterImages = imagePayload.afterImages;
+    payload.galleryImages = imagePayload.galleryImages;
+  }
+
   // If status becomes published and previously had no publishedAt, set it
   if (caseData.status === "published" && !caseData.publishedAt) {
     payload.publishedAt = serverTimestamp();
@@ -213,4 +324,61 @@ export async function hideCase(caseId, adminUser) {
     updatedAt: serverTimestamp(),
     updatedBy: adminUser.uid
   });
+}
+
+/**
+ * 작업사례에서 이미지 1장 연결 해제 (미디어 관리 화면 정리용, Phase F4)
+ * - Firestore 문서의 이미지 필드와 imageStatus 갱신
+ * - Storage 객체 삭제는 호출 측(media-manager)에서 deleteStorageObject 로 별도 수행
+ * @param {string} caseId
+ * @param {"cover"|"before"|"after"|"gallery"} category
+ * @param {string} imagePath
+ * @param {Object} adminUser
+ * @returns {Promise<{ removed: boolean, imageStatus: string }>}
+ */
+export async function removeImageFromCase(caseId, category, imagePath, adminUser) {
+  const existing = await getCaseById(caseId);
+  if (!existing) {
+    throw new Error("작업사례를 찾을 수 없습니다.");
+  }
+
+  const slot = MEDIA_SLOTS.find((s) => s.category === category);
+  if (!slot) {
+    throw new Error("알 수 없는 사진 구분입니다: " + category);
+  }
+
+  const next = {
+    coverImage: normalizeImageItem(existing.coverImage),
+    beforeImages: normalizeImageList(existing.beforeImages),
+    afterImages: normalizeImageList(existing.afterImages),
+    galleryImages: normalizeImageList(existing.galleryImages)
+  };
+
+  let removed = false;
+  if (slot.multiple) {
+    const currentList = next[slot.field] || [];
+    const filtered = currentList.filter((img) => img.path !== imagePath);
+    removed = filtered.length !== currentList.length;
+    next[slot.field] = filtered;
+  } else if (next[slot.field] && next[slot.field].path === imagePath) {
+    next[slot.field] = null;
+    removed = true;
+  }
+
+  const imageStatus = deriveImageStatus(next);
+  if (!removed) {
+    return { removed: false, imageStatus };
+  }
+
+  await updateDoc(doc(db, CASES_COLLECTION, caseId), {
+    coverImage: next.coverImage,
+    beforeImages: next.beforeImages,
+    afterImages: next.afterImages,
+    galleryImages: next.galleryImages,
+    imageStatus,
+    updatedAt: serverTimestamp(),
+    updatedBy: adminUser.uid
+  });
+
+  return { removed: true, imageStatus };
 }

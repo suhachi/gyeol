@@ -133,8 +133,8 @@
                                 <h3>현재 및 다음 개발 단계</h3>
                             </div>
                             <div class="dashboard-card-body">
-                                <span class="status-badge status-next">F3 구축 완료 / F4 예정</span>
-                                <p>F3 작업사례 CRUD 구축 완료. 이미지 업로드는 F4에서 진행되며, 공개 프론트 노출은 F5에서 진행됩니다.</p>
+                                <span class="status-badge status-next">F4 구현 완료 / F5 예정</span>
+                                <p>F4 현장 사진 업로드·압축·개인정보 가리기·미디어 관리 기능을 구현했습니다. 공개 프론트 노출은 F5에서 진행됩니다.</p>
                             </div>
                         </div>
 
@@ -157,21 +157,47 @@
                                 <h3>Storage 보류 상태</h3>
                             </div>
                             <div class="dashboard-card-body">
-                                <span class="status-badge status-warning">F4 단계까지 보류</span>
-                                <p>Storage는 F4 이미지 업로드 단계까지 보류 중입니다.</p>
+                                <span class="status-badge status-warning">Storage 연결 코드 완료 · 규칙 배포 대기</span>
+                                <p>storage.rules 작성과 사진 업로더 연동을 완료했습니다. 실제 업로드는 Firebase Console에서 Storage 버킷 활성화와 storage.rules 배포 후 동작합니다.</p>
                             </div>
                         </div>
                     </div>
                 </section>
 
-                <!-- 2. Media Placeholder View -->
+                <!-- 2. Media Gallery View (Phase F4) -->
                 <section id="view-media" class="admin-view-panel is-hidden">
-                    <div class="placeholder-card">
-                        <span class="placeholder-icon">🖼️</span>
+                    <div class="admin-page-header">
                         <h2>미디어 관리</h2>
-                        <p class="placeholder-desc">F4에서 구현 예정입니다.</p>
-                        <p class="placeholder-subtext">Firebase Storage 연동 후 현장 이미지 업로드, 개인정보 검수, alt/caption 메타데이터 관리가 지원됩니다.</p>
+                        <p class="admin-page-desc">작업사례에 등록된 현장 사진(커버·Before·After·갤러리)을 모아 조회하고, 연결된 사례 확인과 미연결(고아) 파일 정리를 할 수 있습니다.</p>
                     </div>
+
+                    <div class="admin-actions-bar">
+                        <div class="admin-filter-group">
+                            <label for="mediaCategoryFilter">사진 구분</label>
+                            <select id="mediaCategoryFilter" class="admin-select">
+                                <option value="all">전체</option>
+                                <option value="cover">커버</option>
+                                <option value="before">Before</option>
+                                <option value="after">After</option>
+                                <option value="gallery">갤러리</option>
+                                <option value="orphan">미연결(고아)</option>
+                            </select>
+                            <label for="mediaCaseFilter">작업사례</label>
+                            <select id="mediaCaseFilter" class="admin-select">
+                                <option value="all">전체 사례</option>
+                            </select>
+                        </div>
+                        <div class="admin-btn-group">
+                            <button type="button" id="btnRefreshMedia" class="btn-secondary">새로고침</button>
+                        </div>
+                    </div>
+
+                    <div class="admin-media-stats" id="mediaStats"></div>
+                    <p class="admin-media-note is-hidden" id="mediaOrphanNote"></p>
+                    <div id="mediaAlert" class="admin-media-alert is-hidden" role="alert"></div>
+                    <div id="mediaLoading" class="admin-media-state is-hidden">미디어 목록을 불러오는 중입니다...</div>
+                    <div id="mediaEmpty" class="admin-media-state is-hidden">표시할 미디어가 없습니다.</div>
+                    <div id="mediaGrid" class="admin-media-gallery"></div>
                 </section>
 
                 <!-- 3. Inquiries Placeholder View -->
