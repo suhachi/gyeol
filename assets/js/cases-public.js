@@ -12,6 +12,7 @@
 export const CASES_COLLECTION = "cases";
 export const CASES_LIST_PATH = "/cases/";
 export const CASES_DETAIL_PATH = "/cases/detail/";
+export const SITE_ORIGIN = "https://gyeol-c8bd8.web.app";
 export const PUBLIC_CASE_STATUS = "published";
 
 /**
@@ -890,9 +891,16 @@ export async function initPublicCaseDetail() {
       }
     }
     if (typeof document.getElementById === "function" && item.slug) {
+      const detailUrl = `${SITE_ORIGIN}${buildDetailUrl(item.slug)}`;
       const canonical = document.getElementById("caseDetailCanonical");
       if (canonical && typeof canonical.setAttribute === "function") {
-        canonical.setAttribute("href", `https://gyeol-cleaning.com${buildDetailUrl(item.slug)}`);
+        canonical.setAttribute("href", detailUrl);
+      }
+      if (typeof document.querySelector === "function") {
+        const ogUrl = document.querySelector('meta[property="og:url"]');
+        if (ogUrl && typeof ogUrl.setAttribute === "function") {
+          ogUrl.setAttribute("content", detailUrl);
+        }
       }
     }
   }
