@@ -257,34 +257,50 @@
       </div>
     </section>
 
-    <!-- ============================== BEFORE / AFTER ============================== -->
-    <section class="section section--alt section--line" id="before-after">
+    <!-- ============================== WORK LOG ============================== -->
+    <section class="section section--alt section--line" id="work-log">
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="kicker">BEFORE &amp; AFTER · 전·후</p>
-            <h2 class="section-title">같은 바닥,<br>다른 매장</h2>
+            <p class="kicker">WORK LOG · 작업 기록</p>
+            <h2 class="section-title">밤 10시 19분부터<br>새벽 2시 37분까지</h2>
           </div>
-          <p class="section-lead">작업 전과 후를 같은 현장에서 기록했습니다. 사진을 누르면 크게 볼 수 있습니다.</p>
+          <p class="section-lead">컴포즈커피 가야동 야간 대청소(2026.06.23~24)의 현장 사진을 실제 촬영 시각 순서대로 담았습니다. 사진을 누르면 크게 볼 수 있습니다.</p>
         </div>
-        <div class="ba-list">
-          <article class="ba-item">
-            <div class="ba-head">
-              <h3>컴포즈커피 가야동 — 테라조 바닥 대청소</h3>
-              <span class="ba-meta">부산진구 가야동 · 2026.06.24</span>
-            </div>
-            <div class="ba-pair">
-              <figure class="ba-fig">
-                <img src="img/ba-compose-before.webp" alt="컴포즈커피 가야동 테라조 바닥 대청소 작업 전 — 얼룩과 오염이 남은 바닥" width="1800" height="1013" loading="lazy">
-                <span class="ba-tag">BEFORE</span>
-              </figure>
-              <figure class="ba-fig">
-                <img src="img/case2-compose-floor.webp" alt="컴포즈커피 가야동 테라조 바닥 대청소 작업 후 — 윤기가 나는 바닥" width="1126" height="2000" loading="lazy">
-                <span class="ba-tag ba-tag--after">AFTER</span>
-              </figure>
-            </div>
-          </article>
-        </div>
+        <ol class="log-grid">
+          <li class="log-card">
+            <figure class="log-fig">
+              <img src="img/log-compose-under-before.webp" alt="컴포즈커피 가야동 — 작업 시작 시점, 카운터 아래 배관 밑에 오염이 쌓인 테라조 바닥" width="1800" height="1013" loading="lazy">
+              <span class="log-time">22:19 · 작업 시작</span>
+            </figure>
+            <h3>카운터 아래 바닥</h3>
+            <p>기기와 배관 아래 손이 잘 닿지 않는 곳에 오염이 쌓여 있던 작업 시작 시점입니다.</p>
+          </li>
+          <li class="log-card">
+            <figure class="log-fig">
+              <img src="img/log-compose-under-wet.webp" alt="컴포즈커피 가야동 — 세척 직후, 물기가 남아 반짝이는 카운터 아래 테라조 바닥" width="1800" height="1013" loading="lazy">
+              <span class="log-time">01:21 · 세척 직후</span>
+            </figure>
+            <h3>카운터 아래 바닥 세척</h3>
+            <p>카운터 아래 바닥을 세척한 직후입니다. 물기가 남아 바닥이 반짝입니다.</p>
+          </li>
+          <li class="log-card">
+            <figure class="log-fig">
+              <img src="img/log-compose-edge.webp" alt="컴포즈커피 가야동 — 벽면 하부와 맞닿은 테라조 바닥 경계" width="1800" height="1013" loading="lazy">
+              <span class="log-time">02:30 · 마감 확인</span>
+            </figure>
+            <h3>벽면 하부·바닥 경계</h3>
+            <p>벽면 하부와 바닥이 맞닿는 경계를 마감 확인 단계에서 촬영했습니다.</p>
+          </li>
+          <li class="log-card">
+            <figure class="log-fig">
+              <img src="img/log-compose-machine.webp" alt="컴포즈커피 가야동 — 커피머신 그룹헤드와 주변 작업대 표면" width="1800" height="1013" loading="lazy">
+              <span class="log-time">02:34 · 마감 확인</span>
+            </figure>
+            <h3>커피머신 주변</h3>
+            <p>커피머신 그룹헤드와 주변 작업대 표면입니다. 집기 표면 정리를 마친 뒤 촬영했습니다.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
@@ -530,11 +546,11 @@
               var c = fig.querySelector('figcaption');
               if (c) cap = c.textContent.trim();
               else {
-                var tag = fig.querySelector('.ba-tag');
-                var head = fig.closest('.ba-item');
-                if (head) {
-                  var h3 = head.querySelector('h3');
-                  if (h3) cap = h3.textContent.trim() + (tag ? ' · ' + tag.textContent.trim() : '');
+                var time = fig.querySelector('.log-time');
+                var card = fig.closest('.log-card');
+                if (card) {
+                  var h3 = card.querySelector('h3');
+                  if (h3) cap = (time ? time.textContent.trim() + ' — ' : '') + h3.textContent.trim();
                 }
               }
             }
